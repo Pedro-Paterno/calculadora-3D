@@ -245,7 +245,8 @@
           <p id="fin-note" class="text-xs text-slate-400"></p>
         </div>
         <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 space-y-4">
-          <h3 class="font-bold text-white text-base"><i class="fa-solid fa-users text-cyan-400"></i> Recebido de cada cliente</h3>
+          <h3 class="font-bold text-white text-base"><i class="fa-solid fa-users text-cyan-400"></i> Pagamento e entrega de cada cliente</h3>
+          <p class="text-xs text-slate-400">"Já pagou" segue o período escolhido no resumo acima. "Falta pagar" e "Falta entregar" mostram tudo o que está pendente, de qualquer época.</p>
           <div id="fin-clients" class="space-y-2"></div>
         </div>
         <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 space-y-4">
@@ -1378,23 +1379,29 @@
 
       const tile = (t, v, c) => `<div class="bg-slate-900 p-3 rounded-xl border border-slate-700"><span class="text-[10px] text-slate-400 block uppercase">${t}</span><span class="font-bold text-sm ${c}">${v}</span></div>`;
       $('fin-summary').innerHTML =
-        tile('Recebido', money(recebido), 'text-emerald-400') + tile('Gastos', money(gasto), 'text-rose-300') +
+        tile('Dinheiro recebido', money(recebido), 'text-emerald-400') + tile('Gastos', money(gasto), 'text-rose-300') +
         tile('Lucro (recebido - gastos)', money(lucro), lucro < 0 ? 'text-red-400' : 'text-cyan-300') +
         tile('Lucro das peças vendidas', money(lucroPecas), lucroPecas < 0 ? 'text-red-400' : 'text-amber-400') +
         tile('A receber (todos os clientes)', money(aReceber), 'text-amber-400') + tile('Orçamentos pendentes', money(orcPend), 'text-blue-300');
       $('fin-note').textContent = 'Lucro = o que você já recebeu menos o que gastou e registrou aqui. Se comprou filamento que ainda não virou peça vendida, o lucro aparece menor até vender. "Lucro das peças vendidas" usa o custo calculado de cada projeto (sem contar os gastos que você registrou). O mês de cada recebimento é o da data em que marcou como pago.';
 
-      // recebido por cliente
+      // pagamento e entrega de cada cliente
+      const toDeliver = allOrders.filter(o => stOf(o) !== 'orcamento' && stOf(o) !== 'entregue');
       const rows = [...allClients.map(c => ({ id: c.id, name: c.name })), { id: '', name: 'Venda avulsa (estoque)' }].map(c => {
         const r = recv.filter(o => (o.clientId || '') === c.id);
         const u = unpaid.filter(o => (o.clientId || '') === c.id);
-        return { name: c.name, got: r.reduce((a, o) => a + val(o), 0), n: r.length, open: u.reduce((a, o) => a + val(o), 0) };
-      }).filter(r => r.got > 0 || r.open > 0).sort((a, b) => b.got - a.got);
+        const d = toDeliver.filter(o => (o.clientId || '') === c.id);
+        return { name: c.name, got: r.reduce((a, o) => a + val(o), 0), n: r.length, open: u.reduce((a, o) => a + val(o), 0), dn: d.length, dval: d.reduce((a, o) => a + val(o), 0) };
+      }).filter(r => r.got > 0 || r.open > 0 || r.dn > 0).sort((a, b) => b.got - a.got);
       $('fin-clients').innerHTML = rows.length ? rows.map(r => `
-        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900 p-3 rounded-xl border border-slate-700 text-xs">
+        <div class="bg-slate-900 p-3 rounded-xl border border-slate-700 space-y-2">
           <b class="text-white text-sm">${esc(r.name)}</b>
-          <span class="text-slate-300">Recebido: <b class="text-emerald-400">${money(r.got)}</b> (${r.n} pedido(s)) · A receber: <b class="text-amber-400">${money(r.open)}</b></span>
-        </div>`).join('') : '<p class="text-xs text-slate-500">Nada recebido ainda nesse período.</p>';
+          <div class="flex flex-wrap gap-2 text-[11px]">
+            <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">Já pagou: <b>${money(r.got)}</b> (${r.n} pedido(s))</span>
+            <span class="px-2 py-0.5 rounded-full ${r.open > 0 ? 'bg-amber-500/15 text-amber-300' : 'bg-slate-800 text-slate-400'}">Falta pagar: <b>${money(r.open)}</b></span>
+            <span class="px-2 py-0.5 rounded-full ${r.dn > 0 ? 'bg-blue-500/15 text-blue-300' : 'bg-slate-800 text-slate-400'}">${r.dn > 0 ? `Falta entregar: <b>${r.dn} pedido(s)</b> (${money(r.dval)})` : 'Tudo entregue'}</span>
+          </div>
+        </div>`).join('') : '<p class="text-xs text-slate-500">Nenhum pagamento ou entrega pendente nesse período.</p>';
 
       // gastos
       const byCat = {};
@@ -1734,7 +1741,7 @@
             </div>
             <button onclick="deleteClient('${esc(c.id)}')" class="text-red-400 hover:text-red-300 text-xs"><i class="fa-solid fa-trash"></i> Excluir cliente</button>
           </div>
-          <p class="text-xs text-slate-400">Total em pedidos: <b class="text-white">${money(sold + prod)}</b> · Recebido: <b class="text-emerald-400">${money(sold)}</b> · A receber: <b class="text-amber-400">${money(prod)}</b>${qs.length ? ` · Orçamentos pendentes: <b class="text-blue-300">${money(qs.reduce((a, o) => a + num(o.qty) * num(o.unitPrice), 0))}</b>` : ''}</p>
+          <p class="text-xs text-slate-400">Total em pedidos: <b class="text-white">${money(sold + prod)}</b> · Já pagou: <b class="text-emerald-400">${money(sold)}</b> · Falta pagar: <b class="text-amber-400">${money(prod)}</b> · Falta entregar: <b class="text-blue-300">${os.filter(o => stOf(o) !== 'entregue').length}</b>${qs.length ? ` · Orçamentos pendentes: <b class="text-blue-300">${money(qs.reduce((a, o) => a + num(o.qty) * num(o.unitPrice), 0))}</b>` : ''}</p>
           ${(() => {
             const groups = {};
             qs.forEach(o => { const k = o.quoteId || o.id; (groups[k] = groups[k] || []).push(o); });
