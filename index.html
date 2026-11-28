@@ -79,15 +79,16 @@
     <!-- PAINEL -->
     <div id="app-dashboard" class="hidden space-y-6">
 
-      <nav class="flex border-b border-slate-700 gap-2 text-sm font-semibold overflow-x-auto pb-1">
-        <button id="tab-btn-calc" onclick="switchTab('calc')" class="tab-btn active border-b-2 border-cyan-400 text-cyan-400 px-4 py-2 flex items-center gap-2 whitespace-nowrap"><i class="fa-solid fa-calculator"></i> Calculadora</button>
-        <button id="tab-btn-filaments" onclick="switchTab('filaments')" class="tab-btn text-slate-400 hover:text-white px-4 py-2 flex items-center gap-2 whitespace-nowrap"><i class="fa-solid fa-spool"></i> Filamentos</button>
-        <button id="tab-btn-printers" onclick="switchTab('printers')" class="tab-btn text-slate-400 hover:text-white px-4 py-2 flex items-center gap-2 whitespace-nowrap"><i class="fa-solid fa-print"></i> Impressoras</button>
-        <button id="tab-btn-projects" onclick="switchTab('projects')" class="tab-btn text-slate-400 hover:text-white px-4 py-2 flex items-center gap-2 whitespace-nowrap"><i class="fa-solid fa-folder-open"></i> Meus Projetos</button>
-        <button id="tab-btn-stock" onclick="switchTab('stock')" class="tab-btn text-slate-400 hover:text-white px-4 py-2 flex items-center gap-2 whitespace-nowrap"><i class="fa-solid fa-boxes-stacked"></i> Estoque</button>
-        <button id="tab-btn-clients" onclick="switchTab('clients')" class="tab-btn text-slate-400 hover:text-white px-4 py-2 flex items-center gap-2 whitespace-nowrap"><i class="fa-solid fa-users"></i> Clientes</button>
-        <button id="tab-btn-wholesale" onclick="switchTab('wholesale')" class="tab-btn text-slate-400 hover:text-white px-4 py-2 flex items-center gap-2 whitespace-nowrap"><i class="fa-solid fa-store"></i> Atacado / Lojas</button>
-        <button id="tab-btn-config" onclick="switchTab('config')" class="tab-btn text-slate-400 hover:text-white px-4 py-2 flex items-center gap-2 whitespace-nowrap"><i class="fa-solid fa-bolt"></i> Energia & Ajustes</button>
+      <nav class="grid grid-cols-3 md:grid-cols-5 gap-2">
+        <button id="tab-btn-calc" onclick="switchTab('calc')" class="tab-btn flex flex-col items-center justify-center gap-1 py-3 px-2 rounded-xl border border-cyan-400 bg-cyan-500/10 text-cyan-300 hover:border-cyan-500 transition-colors"><i class="fa-solid fa-calculator text-lg"></i><span class="text-[11px] font-semibold leading-tight text-center">Calculadora</span></button>
+        <button id="tab-btn-filaments" onclick="switchTab('filaments')" class="tab-btn flex flex-col items-center justify-center gap-1 py-3 px-2 rounded-xl border border-slate-700 bg-slate-800 text-slate-300 hover:border-cyan-500 transition-colors"><i class="fa-solid fa-fill-drip text-lg"></i><span class="text-[11px] font-semibold leading-tight text-center">Filamentos</span></button>
+        <button id="tab-btn-printers" onclick="switchTab('printers')" class="tab-btn flex flex-col items-center justify-center gap-1 py-3 px-2 rounded-xl border border-slate-700 bg-slate-800 text-slate-300 hover:border-cyan-500 transition-colors"><i class="fa-solid fa-print text-lg"></i><span class="text-[11px] font-semibold leading-tight text-center">Impressoras</span></button>
+        <button id="tab-btn-projects" onclick="switchTab('projects')" class="tab-btn flex flex-col items-center justify-center gap-1 py-3 px-2 rounded-xl border border-slate-700 bg-slate-800 text-slate-300 hover:border-cyan-500 transition-colors"><i class="fa-solid fa-folder-open text-lg"></i><span class="text-[11px] font-semibold leading-tight text-center">Meus Projetos</span></button>
+        <button id="tab-btn-stock" onclick="switchTab('stock')" class="tab-btn flex flex-col items-center justify-center gap-1 py-3 px-2 rounded-xl border border-slate-700 bg-slate-800 text-slate-300 hover:border-cyan-500 transition-colors"><i class="fa-solid fa-boxes-stacked text-lg"></i><span class="text-[11px] font-semibold leading-tight text-center">Estoque</span></button>
+        <button id="tab-btn-clients" onclick="switchTab('clients')" class="tab-btn flex flex-col items-center justify-center gap-1 py-3 px-2 rounded-xl border border-slate-700 bg-slate-800 text-slate-300 hover:border-cyan-500 transition-colors"><i class="fa-solid fa-users text-lg"></i><span class="text-[11px] font-semibold leading-tight text-center">Clientes</span></button>
+        <button id="tab-btn-wholesale" onclick="switchTab('wholesale')" class="tab-btn flex flex-col items-center justify-center gap-1 py-3 px-2 rounded-xl border border-slate-700 bg-slate-800 text-slate-300 hover:border-cyan-500 transition-colors"><i class="fa-solid fa-store text-lg"></i><span class="text-[11px] font-semibold leading-tight text-center">Atacado / Lojas</span></button>
+        <button id="tab-btn-finance" onclick="switchTab('finance')" class="tab-btn flex flex-col items-center justify-center gap-1 py-3 px-2 rounded-xl border border-slate-700 bg-slate-800 text-slate-300 hover:border-cyan-500 transition-colors"><i class="fa-solid fa-wallet text-lg"></i><span class="text-[11px] font-semibold leading-tight text-center">Finanças</span></button>
+        <button id="tab-btn-config" onclick="switchTab('config')" class="tab-btn flex flex-col items-center justify-center gap-1 py-3 px-2 rounded-xl border border-slate-700 bg-slate-800 text-slate-300 hover:border-cyan-500 transition-colors"><i class="fa-solid fa-bolt text-lg"></i><span class="text-[11px] font-semibold leading-tight text-center">Energia e Ajustes</span></button>
       </nav>
 
       <!-- CALCULADORA -->
@@ -221,6 +222,39 @@
         </div>
       </div>
 
+      <!-- FINANÇAS -->
+      <div id="tab-finance" class="tab-content hidden space-y-6">
+        <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 space-y-4">
+          <h3 class="font-bold text-white text-base"><i class="fa-solid fa-receipt text-rose-300"></i> Registrar um gasto</h3>
+          <form id="form-add-expense" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <input type="text" id="exp-desc" required placeholder="O que comprou (ex: Filamento PLA branco 1kg)" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white">
+            <select id="exp-cat" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white">
+              <option>Filamento</option><option>Equipamento / peças</option><option>Embalagem</option><option>Frete / envio</option><option>Energia</option><option>Outros</option>
+            </select>
+            <input type="number" id="exp-amount" step="0.01" min="0" required placeholder="Valor gasto (R$)" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white">
+            <input type="date" id="exp-date" required class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white">
+            <button type="submit" class="md:col-span-2 bg-rose-600 hover:bg-rose-500 text-white font-bold py-3 rounded-xl text-sm transition-colors">Salvar gasto</button>
+          </form>
+        </div>
+        <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-white text-base"><i class="fa-solid fa-wallet text-emerald-400"></i> Resumo financeiro</h3>
+            <select id="fin-period" onchange="renderFinance()" class="bg-slate-900 border border-slate-700 rounded-xl p-2 text-sm text-white"></select>
+          </div>
+          <div id="fin-summary" class="grid grid-cols-2 md:grid-cols-3 gap-3 text-center"></div>
+          <p id="fin-note" class="text-xs text-slate-400"></p>
+        </div>
+        <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 space-y-4">
+          <h3 class="font-bold text-white text-base"><i class="fa-solid fa-users text-cyan-400"></i> Recebido de cada cliente</h3>
+          <div id="fin-clients" class="space-y-2"></div>
+        </div>
+        <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 space-y-4">
+          <h3 class="font-bold text-white text-base"><i class="fa-solid fa-list text-rose-300"></i> Gastos registrados</h3>
+          <div id="fin-cats" class="flex flex-wrap gap-2 text-xs"></div>
+          <div id="fin-expenses" class="space-y-2"></div>
+        </div>
+      </div>
+
       <!-- ESTOQUE -->
       <div id="tab-stock" class="tab-content hidden space-y-6">
         <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 space-y-4">
@@ -270,9 +304,11 @@
             <input type="number" id="ord-price" step="0.01" min="0" required placeholder="Valor cobrado por peça (R$)" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white">
             <input type="text" id="ord-color" list="color-list" placeholder="Cor que o cliente quer (ex: Vermelho)" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white"><datalist id="color-list"></datalist>
             <textarea id="ord-notes" rows="2" placeholder="Descrição / personalização (ex: nome 'Maria', tamanho 20cm, embalagem de presente)" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white"></textarea>
-            <select id="ord-status" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white"><option value="producao">Em produção</option><option value="impresso">Impresso (aguardando entrega/pagamento)</option><option value="entregue">Entregue</option></select>
+            <select id="ord-status" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white"><option value="orcamento">Orçamento (pendente: cliente ainda não confirmou)</option><option value="producao">Em produção</option><option value="impresso">Impresso (aguardando entrega/pagamento)</option><option value="entregue">Entregue</option></select>
             <label class="flex items-center gap-2 text-sm text-slate-300 px-2"><input type="checkbox" id="ord-paid" class="w-4 h-4"> Cliente já pagou</label>
-            <button type="submit" class="md:col-span-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl text-sm transition-colors"><span id="ord-submit-label">Salvar Pedido</span></button>
+            <button type="button" id="ord-add-btn" class="md:col-span-2 bg-slate-700 hover:bg-slate-600 border border-slate-600 text-white font-medium py-3 rounded-xl text-sm transition-colors"><i class="fa-solid fa-plus"></i> Adicionar este produto à lista do cliente</button>
+            <div id="ord-cart" class="md:col-span-2 space-y-2"></div>
+            <button type="submit" class="md:col-span-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl text-sm transition-colors"><span id="ord-submit-label">Salvar lista do cliente</span></button>
           </form>
           <p id="ord-hint" class="text-xs text-slate-400"></p>
         </div>
@@ -388,13 +424,14 @@
     function switchTab(tabName) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
       document.querySelectorAll('.tab-btn').forEach(el => {
-        el.classList.remove('active', 'border-b-2', 'border-cyan-400', 'text-cyan-400');
-        el.classList.add('text-slate-400');
+        el.classList.remove('border-cyan-400', 'bg-cyan-500/10', 'text-cyan-300');
+        el.classList.add('border-slate-700', 'bg-slate-800', 'text-slate-300');
       });
       $(`tab-${tabName}`).classList.remove('hidden');
       const btn = $(`tab-btn-${tabName}`);
-      btn.classList.add('active', 'border-b-2', 'border-cyan-400', 'text-cyan-400');
-      btn.classList.remove('text-slate-400');
+      btn.classList.remove('border-slate-700', 'bg-slate-800', 'text-slate-300');
+      btn.classList.add('border-cyan-400', 'bg-cyan-500/10', 'text-cyan-300');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function stopListeners() {
@@ -478,6 +515,7 @@
         renderClients();
         renderWholesaleSelect();
         renderStock();
+        renderFinance();
       }, onErr));
 
       unsubscribers.push(base.collection('clients').onSnapshot(snap => {
@@ -491,6 +529,12 @@
         renderClients();
         renderProjects();
         renderStock();
+        renderFinance();
+      }, onErr));
+
+      unsubscribers.push(base.collection('expenses').onSnapshot(snap => {
+        allExpenses = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.timestamp || 0) - (a.timestamp || 0));
+        renderFinance();
       }, onErr));
 
       base.collection('settings').doc('general').get().then(doc => {
@@ -975,27 +1019,118 @@
       } catch (err) { showError(err, 'Erro ao salvar cliente'); }
     });
 
+    async function approveQuote(key) {
+      const items = allOrders.filter(o => (o.quoteId || o.id) === key && stOf(o) === 'orcamento');
+      if (!items.length) return;
+      try {
+        const batch = db.batch();
+        const now = Date.now(), date = new Date().toLocaleDateString('pt-BR');
+        items.forEach((o, i) => batch.update(userRef().collection('orders').doc(o.id), { status: 'producao', date, timestamp: now + i }));
+        await batch.commit();
+      } catch (e) { showError(e, 'Erro ao enviar para produção'); }
+    }
+
+    async function rejectQuote(key) {
+      const items = allOrders.filter(o => (o.quoteId || o.id) === key && stOf(o) === 'orcamento');
+      if (!items.length || !confirm('O cliente recusou? O orçamento será excluído.')) return;
+      try {
+        const batch = db.batch();
+        items.forEach(o => batch.delete(userRef().collection('orders').doc(o.id)));
+        await batch.commit();
+      } catch (e) { showError(e, 'Erro ao excluir orçamento'); }
+    }
+
+    function copyClientQuote(key) {
+      const items = allOrders.filter(o => (o.quoteId || o.id) === key && stOf(o) === 'orcamento')
+        .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+      if (!items.length) return;
+      const lines = items.map(o => `- ${o.projectName}${o.color ? ' (' + o.color + ')' : ''}: ${num(o.qty)} un. x ${money(o.unitPrice)} = ${money(num(o.qty) * num(o.unitPrice))}`);
+      const total = items.reduce((a, o) => a + num(o.qty) * num(o.unitPrice), 0);
+      const txt = `Orçamento para ${items[0].clientName}:\n${lines.join('\n')}\nTotal: ${money(total)}`;
+      navigator.clipboard.writeText(txt).then(() => alert('Orçamento copiado! Cole no WhatsApp.'), () => prompt('Copie o orçamento:', txt));
+    }
+
+    // ----- lista (carrinho) de produtos do cliente -----
+    let orderCart = [];
+
+    function currentOrderItem() {
+      const pr = allProjects.find(x => x.id === $('ord-project').value);
+      if (!pr) return null;
+      return {
+        projectId: pr.id, projectName: pr.projectName,
+        qty: Math.max(1, parseInt($('ord-qty').value) || 1),
+        unitPrice: parseFloat($('ord-price').value) || 0,
+        color: $('ord-color').value.trim(), notes: $('ord-notes').value.trim()
+      };
+    }
+
+    function clearItemFields() {
+      ['ord-project', 'ord-price', 'ord-color', 'ord-notes'].forEach(id => { $(id).value = ''; });
+      $('ord-qty').value = '1';
+      $('ord-hint').textContent = '';
+      renderOrderPicker();
+    }
+
+    function renderCart() {
+      const box = $('ord-cart');
+      if (!orderCart.length) { box.innerHTML = ''; return; }
+      const total = orderCart.reduce((a, it) => a + it.qty * it.unitPrice, 0);
+      box.innerHTML = `<div class="bg-slate-900 border border-slate-700 rounded-xl p-3 space-y-2">
+        <p class="text-xs font-bold text-slate-300">Lista do cliente (${orderCart.length} produto(s))</p>
+        ${orderCart.map((it, i) => {
+          const pr = allProjects.find(x => x.id === it.projectId);
+          const th = (pr && (pr.image || '').startsWith('data:image/')) ? `<img src="${pr.image}" alt="" class="w-10 h-10 object-cover rounded-lg border border-slate-700 shrink-0">` : '';
+          return `<div class="flex items-center gap-2 text-xs">${th}<div class="flex-1 min-w-0"><b class="text-cyan-400">${esc(it.projectName)}</b> · ${it.qty} un. x ${money(it.unitPrice)} = <b>${money(it.qty * it.unitPrice)}</b>${it.color ? `<br><span class="text-violet-300">Cor: ${esc(it.color)}</span>` : ''}${it.notes ? `<br><span class="text-amber-300 whitespace-pre-line">${esc(it.notes)}</span>` : ''}</div><button type="button" onclick="removeCartItem(${i})" class="text-red-400 hover:text-red-300 p-1"><i class="fa-solid fa-xmark"></i></button></div>`;
+        }).join('')}
+        <p class="text-sm font-bold text-emerald-400 text-right">Total da lista: ${money(total)}</p>
+      </div>`;
+    }
+    function removeCartItem(i) { orderCart.splice(i, 1); renderCart(); }
+
+    $('ord-add-btn').addEventListener('click', () => {
+      const it = currentOrderItem();
+      if (!it) { alert('Escolha a categoria e clique no projeto.'); return; }
+      if ($('ord-price').value === '') { alert('Informe o valor por peça.'); return; }
+      orderCart.push(it);
+      clearItemFields();
+      renderCart();
+    });
+
     $('form-add-order').addEventListener('submit', async (e) => {
       e.preventDefault();
       const cl = allClients.find(c => c.id === $('ord-client').value);
-      let pr = allProjects.find(x => x.id === $('ord-project').value);
-      if (!pr && editingOrderId) { const o0 = allOrders.find(x => x.id === editingOrderId); if (o0) pr = { id: o0.projectId, projectName: o0.projectName }; }
       if (!cl) { alert('Escolha o cliente.'); return; }
-      if (!pr) { alert('Escolha a categoria e clique no projeto desejado.'); return; }
+      const status = $('ord-status').value, paid = $('ord-paid').checked;
       try {
-        const data = {
-          clientId: cl.id, clientName: cl.name, projectId: pr.id, projectName: pr.projectName,
-          qty: Math.max(1, parseInt($('ord-qty').value) || 1),
-          unitPrice: parseFloat($('ord-price').value) || 0,
-          status: $('ord-status').value,
-          paid: $('ord-paid').checked,
-          color: $('ord-color').value.trim(),
-          notes: $('ord-notes').value.trim()
-        };
-        if (editingOrderId) await userRef().collection('orders').doc(editingOrderId).update(data);
-        else await userRef().collection('orders').add({ ...data, date: new Date().toLocaleDateString('pt-BR'), timestamp: Date.now() });
-        $('ord-qty').value = '1'; $('ord-price').value = ''; $('ord-hint').textContent = '';
-        $('ord-project').value = ''; $('ord-color').value = ''; $('ord-notes').value = ''; $('ord-paid').checked = false; endOrderEdit(); renderOrderPicker();
+        if (editingOrderId) {
+          const o0 = allOrders.find(x => x.id === editingOrderId);
+          let pr = allProjects.find(x => x.id === $('ord-project').value);
+          if (!pr && o0) pr = { id: o0.projectId, projectName: o0.projectName };
+          if (!pr) { alert('Escolha a categoria e clique no projeto desejado.'); return; }
+          const data = {
+            clientId: cl.id, clientName: cl.name, projectId: pr.id, projectName: pr.projectName,
+            qty: Math.max(1, parseInt($('ord-qty').value) || 1), unitPrice: parseFloat($('ord-price').value) || 0,
+            status, paid, color: $('ord-color').value.trim(), notes: $('ord-notes').value.trim()
+          };
+          if (paid) data.paidAt = (o0 && o0.paidAt) || Date.now();
+          await userRef().collection('orders').doc(editingOrderId).update(data);
+          cancelOrderEdit();
+        } else {
+          const items = orderCart.slice();
+          const cur = currentOrderItem();
+          if (cur && $('ord-price').value === '') { alert('Informe o valor por peça do produto selecionado (ou limpe a seleção).'); return; }
+          if (cur) items.push(cur);
+          if (!items.length) { alert('Escolha um produto (categoria, depois clique no projeto) e informe o valor.'); return; }
+          const col = userRef().collection('orders');
+          const qid = col.doc().id, now = Date.now(), date = new Date().toLocaleDateString('pt-BR');
+          const batch = db.batch();
+          items.forEach((it, i) => batch.set(col.doc(), { ...it, clientId: cl.id, clientName: cl.name, status, paid, quoteId: qid, date, timestamp: now + i, ...(paid ? { paidAt: now } : {}) }));
+          await batch.commit();
+          orderCart = [];
+          renderCart();
+          clearItemFields();
+          $('ord-paid').checked = false;
+        }
         clearError();
       } catch (err) { showError(err, 'Erro ao salvar pedido'); }
     });
@@ -1013,7 +1148,7 @@
     }
 
     async function setOrderPaid(id, paid) {
-      try { await userRef().collection('orders').doc(id).update({ paid }); }
+      try { await userRef().collection('orders').doc(id).update(paid ? { paid, paidAt: Date.now() } : { paid }); }
       catch (e) { showError(e, 'Erro ao atualizar pagamento'); }
     }
 
@@ -1037,7 +1172,8 @@
         const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
         const type = $('rep-type').value, cid = $('rep-client').value;
         const client = allClients.find(c => c.id === cid);
-        const orders = allOrders.filter(o => !cid || o.clientId === cid);
+        const orders = allOrders.filter(o => (!cid || o.clientId === cid) && stOf(o) !== 'orcamento');
+        const quotes = allOrders.filter(o => (!cid || o.clientId === cid) && stOf(o) === 'orcamento');
         const byDate = (a, b) => (a.timestamp || 0) - (b.timestamp || 0);
         const prod = orders.filter(o => stOf(o) === 'producao').sort(byDate); // fila: quem pediu primeiro
         const wait = orders.filter(o => stOf(o) === 'impresso' || (stOf(o) === 'entregue' && !paidOf(o))).sort(byDate);
@@ -1171,6 +1307,12 @@
             }).filter(Boolean));
         }
 
+        if (quotes.length) {
+          const qtot = quotes.reduce((a, o) => a + num(o.qty) * num(o.unitPrice), 0);
+          small('Orçamentos pendentes (aguardando resposta do cliente)', ['Cliente', 'Projeto', 'Cor', 'Qtd', 'Valor un.', 'Total'],
+            quotes.map(o => [o.clientName || '', o.projectName || '', o.color || '-', String(num(o.qty)), R(o.unitPrice), R(num(o.qty) * num(o.unitPrice))]).concat([['TOTAL DOS ORÇAMENTOS', '', '', '', '', R(qtot)]]));
+        }
+
         const projIds = [...new Set(orders.map(o => o.projectId))];
         small('Resumo por projeto', ['Projeto', 'Categoria', 'Entregues (un.)', 'Pendentes (un.)', 'Faturado (recebido)'],
           projIds.map(id => {
@@ -1190,6 +1332,80 @@
       } catch (e) { showError(e, 'Erro ao gerar o PDF'); }
     }
     $('rep-btn').addEventListener('click', generateReportPDF);
+
+    // ===== Finanças =====
+    let allExpenses = [];
+    const localToday = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    const monthKey = (ts) => { const d = new Date(ts); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
+    const monthLabel = (k) => k.slice(5) + '/' + k.slice(0, 4);
+    $('exp-date').value = localToday();
+
+    $('form-add-expense').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await userRef().collection('expenses').add({
+          desc: $('exp-desc').value.trim(), category: $('exp-cat').value,
+          amount: parseFloat($('exp-amount').value) || 0, date: $('exp-date').value, timestamp: Date.now()
+        });
+        $('exp-desc').value = ''; $('exp-amount').value = ''; $('exp-date').value = localToday();
+        clearError();
+      } catch (err) { showError(err, 'Erro ao salvar gasto'); }
+    });
+
+    function renderFinance() {
+      const paidOrders = allOrders.filter(o => paidOf(o) && stOf(o) !== 'orcamento');
+      const keyOf = (o) => monthKey(o.paidAt || o.timestamp || Date.now());
+      const sel = $('fin-period');
+      const cur = sel.value;
+      const keys = [...new Set([...paidOrders.map(keyOf), ...allExpenses.map(e => (e.date || '').slice(0, 7)).filter(Boolean)])].sort().reverse();
+      sel.innerHTML = '<option value="">Todo o período</option>' + keys.map(k => `<option value="${k}">${monthLabel(k)}</option>`).join('');
+      sel.value = keys.includes(cur) ? cur : '';
+      const per = sel.value;
+
+      const recv = paidOrders.filter(o => !per || keyOf(o) === per);
+      const exps = allExpenses.filter(e => !per || (e.date || '').slice(0, 7) === per);
+      const val = (o) => num(o.qty) * num(o.unitPrice);
+      const recebido = recv.reduce((a, o) => a + val(o), 0);
+      const gasto = exps.reduce((a, e) => a + num(e.amount), 0);
+      const lucro = recebido - gasto;
+      const lucroPecas = recv.reduce((a, o) => {
+        const pr = allProjects.find(x => x.id === o.projectId);
+        return a + (pr ? num(o.qty) * (num(o.unitPrice) * (1 - num(pr.tax) / 100) - num(pr.totalCost)) : 0);
+      }, 0);
+      const unpaid = allOrders.filter(o => !paidOf(o) && stOf(o) !== 'orcamento');
+      const aReceber = unpaid.reduce((a, o) => a + val(o), 0);
+      const orcPend = allOrders.filter(o => stOf(o) === 'orcamento').reduce((a, o) => a + val(o), 0);
+
+      const tile = (t, v, c) => `<div class="bg-slate-900 p-3 rounded-xl border border-slate-700"><span class="text-[10px] text-slate-400 block uppercase">${t}</span><span class="font-bold text-sm ${c}">${v}</span></div>`;
+      $('fin-summary').innerHTML =
+        tile('Recebido', money(recebido), 'text-emerald-400') + tile('Gastos', money(gasto), 'text-rose-300') +
+        tile('Lucro (recebido - gastos)', money(lucro), lucro < 0 ? 'text-red-400' : 'text-cyan-300') +
+        tile('Lucro das peças vendidas', money(lucroPecas), lucroPecas < 0 ? 'text-red-400' : 'text-amber-400') +
+        tile('A receber (todos os clientes)', money(aReceber), 'text-amber-400') + tile('Orçamentos pendentes', money(orcPend), 'text-blue-300');
+      $('fin-note').textContent = 'Lucro = o que você já recebeu menos o que gastou e registrou aqui. Se comprou filamento que ainda não virou peça vendida, o lucro aparece menor até vender. "Lucro das peças vendidas" usa o custo calculado de cada projeto (sem contar os gastos que você registrou). O mês de cada recebimento é o da data em que marcou como pago.';
+
+      // recebido por cliente
+      const rows = [...allClients.map(c => ({ id: c.id, name: c.name })), { id: '', name: 'Venda avulsa (estoque)' }].map(c => {
+        const r = recv.filter(o => (o.clientId || '') === c.id);
+        const u = unpaid.filter(o => (o.clientId || '') === c.id);
+        return { name: c.name, got: r.reduce((a, o) => a + val(o), 0), n: r.length, open: u.reduce((a, o) => a + val(o), 0) };
+      }).filter(r => r.got > 0 || r.open > 0).sort((a, b) => b.got - a.got);
+      $('fin-clients').innerHTML = rows.length ? rows.map(r => `
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900 p-3 rounded-xl border border-slate-700 text-xs">
+          <b class="text-white text-sm">${esc(r.name)}</b>
+          <span class="text-slate-300">Recebido: <b class="text-emerald-400">${money(r.got)}</b> (${r.n} pedido(s)) · A receber: <b class="text-amber-400">${money(r.open)}</b></span>
+        </div>`).join('') : '<p class="text-xs text-slate-500">Nada recebido ainda nesse período.</p>';
+
+      // gastos
+      const byCat = {};
+      exps.forEach(e => { byCat[e.category || 'Outros'] = (byCat[e.category || 'Outros'] || 0) + num(e.amount); });
+      $('fin-cats').innerHTML = Object.keys(byCat).map(c => `<span class="px-2 py-1 rounded-full bg-slate-900 border border-slate-700 text-slate-300">${esc(c)}: <b class="text-rose-300">${money(byCat[c])}</b></span>`).join('');
+      $('fin-expenses').innerHTML = exps.length ? exps.map(e => `
+        <div class="flex items-center justify-between gap-2 bg-slate-900 p-2.5 rounded-lg border border-slate-700 text-xs">
+          <div class="min-w-0"><b class="text-white">${esc(e.desc)}</b><br><span class="text-slate-400">${esc((e.date || '').split('-').reverse().join('/'))} · ${esc(e.category || '')}</span></div>
+          <div class="flex items-center gap-3 shrink-0"><b class="text-rose-300">${money(e.amount)}</b><button onclick="deleteDoc('expenses', '${esc(e.id)}')" class="text-red-400 hover:text-red-300" title="Excluir"><i class="fa-solid fa-trash"></i></button></div>
+        </div>`).join('') : '<p class="text-xs text-slate-500">Nenhum gasto registrado nesse período.</p>';
+    }
 
     // ===== Estoque =====
     function renderStock() {
@@ -1306,7 +1522,7 @@
         const batch = db.batch();
         batch.set(userRef().collection('orders').doc(), {
           clientId: cl ? cl.id : '', clientName: cl ? cl.name : 'Venda avulsa (estoque)', projectId: p.id, projectName: p.projectName,
-          qty, unitPrice: price, status: 'entregue', paid: true, source: 'estoque', color: '', notes: '',
+          qty, unitPrice: price, status: 'entregue', paid: true, paidAt: Date.now(), source: 'estoque', color: '', notes: '',
           date: new Date().toLocaleDateString('pt-BR'), timestamp: Date.now()
         });
         batch.update(userRef().collection('projects').doc(id), { stock: firebase.firestore.FieldValue.increment(-qty) });
@@ -1335,7 +1551,9 @@
     function endOrderEdit() {
       editingOrderId = null;
       $('ord-edit-banner').classList.add('hidden');
-      $('ord-submit-label').textContent = 'Salvar Pedido';
+      $('ord-submit-label').textContent = 'Salvar lista do cliente';
+      $('ord-add-btn').classList.remove('hidden');
+      $('ord-cart').classList.remove('hidden');
     }
 
     function cancelOrderEdit() {
@@ -1365,6 +1583,8 @@
       updateOrderHint();
       $('ord-edit-banner').classList.remove('hidden');
       $('ord-submit-label').textContent = 'Atualizar Pedido';
+      $('ord-add-btn').classList.add('hidden');
+      $('ord-cart').classList.add('hidden');
       $('form-add-order').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
@@ -1475,7 +1695,9 @@
       const box = $('clients-list');
       if (!allClients.length) { box.innerHTML = '<p class="text-xs text-slate-500">Nenhum cliente cadastrado ainda.</p>'; return; }
       box.innerHTML = allClients.map(c => {
-        const os = allOrders.filter(o => o.clientId === c.id);
+        const allOs = allOrders.filter(o => o.clientId === c.id);
+        const os = allOs.filter(o => stOf(o) !== 'orcamento');
+        const qs = allOs.filter(o => stOf(o) === 'orcamento');
         let sold = 0, prod = 0;
         os.forEach(o => { const v = num(o.qty) * num(o.unitPrice); if (paidOf(o)) sold += v; else prod += v; });
         const rows = os.map(o => {
@@ -1512,7 +1734,30 @@
             </div>
             <button onclick="deleteClient('${esc(c.id)}')" class="text-red-400 hover:text-red-300 text-xs"><i class="fa-solid fa-trash"></i> Excluir cliente</button>
           </div>
-          <p class="text-xs text-slate-400">Recebido: <b class="text-emerald-400">${money(sold)}</b> · A receber: <b class="text-amber-400">${money(prod)}</b></p>
+          <p class="text-xs text-slate-400">Total em pedidos: <b class="text-white">${money(sold + prod)}</b> · Recebido: <b class="text-emerald-400">${money(sold)}</b> · A receber: <b class="text-amber-400">${money(prod)}</b>${qs.length ? ` · Orçamentos pendentes: <b class="text-blue-300">${money(qs.reduce((a, o) => a + num(o.qty) * num(o.unitPrice), 0))}</b>` : ''}</p>
+          ${(() => {
+            const groups = {};
+            qs.forEach(o => { const k = o.quoteId || o.id; (groups[k] = groups[k] || []).push(o); });
+            return Object.keys(groups).map(k => {
+              const items = groups[k].sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+              const tot = items.reduce((a, o) => a + num(o.qty) * num(o.unitPrice), 0);
+              return `<div class="border border-blue-500/40 bg-blue-500/5 rounded-xl p-3 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2"><p class="text-xs font-bold text-blue-300"><i class="fa-solid fa-file-invoice-dollar"></i> Orçamento pendente · ${esc(items[0].date)}</p><p class="text-sm font-bold text-emerald-400">Total: ${money(tot)}</p></div>
+                ${items.map(o => {
+                  const pr = allProjects.find(x => x.id === o.projectId);
+                  const th = (pr && (pr.image || '').startsWith('data:image/')) ? `<img src="${pr.image}" alt="" class="w-10 h-10 object-cover rounded-lg border border-slate-700 shrink-0">` : '';
+                  return `<div class="flex items-center gap-2 text-xs">${th}<div class="flex-1 min-w-0"><b class="text-cyan-400">${esc(o.projectName)}</b> · ${num(o.qty)} un. x ${money(o.unitPrice)} = <b>${money(num(o.qty) * num(o.unitPrice))}</b>${o.color ? `<br><span class="text-violet-300">Cor: ${esc(o.color)}</span>` : ''}${o.notes ? `<br><span class="text-amber-300 whitespace-pre-line">${esc(o.notes)}</span>` : ''}</div>
+                    <button onclick="editOrder('${esc(o.id)}')" class="text-amber-400 hover:text-amber-300 p-1" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                    <button onclick="deleteDoc('orders', '${esc(o.id)}')" class="text-red-400 hover:text-red-300 p-1" title="Excluir"><i class="fa-solid fa-trash"></i></button></div>`;
+                }).join('')}
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                  <button onclick="approveQuote('${esc(k)}')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 px-3 rounded-lg text-xs">Cliente aprovou: enviar para produção</button>
+                  <button onclick="copyClientQuote('${esc(k)}')" class="bg-slate-700 hover:bg-slate-600 text-white py-2 px-3 rounded-lg text-xs"><i class="fa-brands fa-whatsapp"></i> Copiar orçamento</button>
+                  <button onclick="rejectQuote('${esc(k)}')" class="text-red-400 hover:text-red-300 text-xs underline">Cliente recusou</button>
+                </div>
+              </div>`;
+            }).join('');
+          })()}
           <div class="space-y-2">${rows}</div>
         </div>`;
       }).join('');
@@ -1767,6 +2012,7 @@
       let rev = 0, profit = 0, sold = 0, prod = 0, toReceive = 0;
       allOrders.forEach(o => {
         const q = num(o.qty), val = q * num(o.unitPrice);
+        if (stOf(o) === 'orcamento') return;
         if (stOf(o) === 'entregue') sold += q; else prod += q;
         if (paidOf(o)) {
           const pr = allProjects.find(x => x.id === o.projectId);
@@ -1793,7 +2039,7 @@
         const po = allOrders.filter(o => o.projectId === p.id);
         const soldO = po.filter(o => stOf(o) === 'entregue');
         const sUn = soldO.reduce((a, o) => a + num(o.qty), 0);
-        const pUn = po.filter(o => stOf(o) !== 'entregue').reduce((a, o) => a + num(o.qty), 0);
+        const pUn = po.filter(o => !['entregue', 'orcamento'].includes(stOf(o))).reduce((a, o) => a + num(o.qty), 0);
         const sRev = soldO.reduce((a, o) => a + num(o.qty) * num(o.unitPrice), 0);
         const sub = num(p.filCost) + num(p.energyCost) + num(p.wearCost) + num(p.nozzleCostTotal);
         const failCost = sub * (1 - 1 / (1 + num(p.fail) / 100));
