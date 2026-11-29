@@ -118,8 +118,9 @@
               <input type="number" id="calc-weight" placeholder="Ex: 120" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white">
             </div>
             <div>
-              <label class="block text-xs font-medium text-slate-400 mb-1">Tempo TOTAL da impressão (Ex: 12:30 = 12h e meia)</label>
-              <input type="text" id="calc-hours" placeholder="Ex: 12:30 ou 4:15" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white"></div>
+              <label class="block text-xs font-medium text-slate-400 mb-1">Tempo TOTAL da impressão (Ex: 15m, 1h 30m, 4h20m)</label>
+              <input type="text" id="calc-hours" placeholder="Ex: 15m  ou  1h 30m  ou  4h20m" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white">
+<p id="calc-hours-preview" class="text-xs mt-1"></p></div>
 <div class="md:col-span-2 space-y-2"><label class="block text-xs font-medium text-slate-400 mb-1">Outras cores / filamentos usados na peça (opcional)</label><div id="extra-fil-rows" class="space-y-2"></div><div class="flex items-center gap-4"><button type="button" id="add-fil-btn" class="text-xs text-cyan-400 hover:text-cyan-300 font-bold"><i class="fa-solid fa-plus"></i> Adicionar outra cor</button><span id="total-weight" class="text-xs text-slate-300"></span></div>
             </div>
             <div>
@@ -648,15 +649,40 @@
     });
 
     // ---------- CALCULADORA ----------
+    // Aceita: 15m, 15 min, 1h, 1h30, 1h 30m, 4h20m, 2 horas 10 minutos, 1:30 e horas decimais (1,5)
     function parseHours(inputVal) {
       if (!inputVal) return 0;
-      const str = inputVal.toString().trim().replace(',', '.');
+      const str = inputVal.toString().trim().toLowerCase().replace(',', '.');
+      if (/[a-z]/.test(str)) {
+        const hm = str.match(/(\d+(?:\.\d+)?)\s*(?:horas|hora|hrs|hr|h)(?![a-z])/);
+        const mm = str.match(/(\d+(?:\.\d+)?)\s*(?:minutos|minuto|mins|min|m)(?![a-z])/);
+        const h = hm ? parseFloat(hm[1]) : 0;
+        let m = mm ? parseFloat(mm[1]) : 0;
+        if (hm && !mm) { // "4h20" = 4h e 20 min
+          const tail = str.slice(hm.index + hm[0].length).match(/^\s*(\d+)\s*$/);
+          if (tail) m = parseFloat(tail[1]);
+        }
+        return h + m / 60;
+      }
       if (str.includes(':')) {
         const parts = str.split(':');
         return (parseFloat(parts[0]) || 0) + ((parseFloat(parts[1]) || 0) / 60);
       }
       return parseFloat(str) || 0;
     }
+
+    function updateHoursPreview() {
+      const raw = $('calc-hours').value.trim();
+      const el = $('calc-hours-preview');
+      if (!raw) { el.textContent = ''; return; }
+      const h = parseHours(raw);
+      const mins = Math.round(h * 60);
+      const txt = `= ${Math.floor(mins / 60)}h ${mins % 60}m`;
+      const bare = /^[\d.,]+$/.test(raw);
+      el.className = 'text-xs mt-1 ' + (bare && h > 0 ? 'text-amber-400' : 'text-emerald-400');
+      el.textContent = bare && h > 0 ? `${txt} (sem unidade: lido como horas. Para minutos escreva ${raw}m)` : txt;
+    }
+    $('calc-hours').addEventListener('input', updateHoursPreview);
 
     $('calculate-btn').addEventListener('click', () => {
       const projectName = $('calc-project-name').value.trim() || 'Peça Sem Nome';
@@ -788,6 +814,7 @@
         $('calc-weight').value = '';
         clearExtraRows();
         $('calc-hours').value = '';
+        updateHoursPreview();
         $('calc-extras').value = '0';
         $('calc-category').value = ''; $('calc-pack').value = '0'; $('calc-labor').value = '0';
         $('calc-qty').value = '1'; $('calc-ship').value = '0'; $('calc-sell').value = '';
@@ -838,7 +865,8 @@
       clearExtraRows();
       if (fl) fl.slice(1).forEach(f => addFilRow(f.id, f.grams));
       updateTotalWeight();
-      $('calc-hours').value = `${Math.floor(mins / 60)}:${String(mins % 60).padStart(2, '0')}`;
+      $('calc-hours').value = mins < 60 ? `${mins}m` : `${Math.floor(mins / 60)}h ${mins % 60}m`;
+      updateHoursPreview();
       $('calc-extras').value = num(p.extras);
       $('calc-profit').value = p.margin ?? 100;
       $('calc-fail').value = p.fail ?? 10;
