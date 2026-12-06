@@ -144,9 +144,10 @@
 
           <div class="flex items-center gap-3"><img id="calc-img-preview" alt="Foto da peça" class="hidden w-20 h-20 object-cover rounded-xl border border-slate-700"><div class="space-y-1"><label class="block text-xs font-medium text-slate-400">Foto da peça (opcional)</label><input type="file" id="calc-image" accept="image/*" class="text-xs text-slate-400"><button type="button" id="calc-img-remove" class="hidden text-xs text-red-400 underline">Remover foto</button></div></div>
           <div class="space-y-1">
-            <label class="block text-xs font-medium text-slate-400">Arquivo de impressão (STL ou 3MF, até 30 MB) - opcional</label>
+            <label class="block text-xs font-medium text-slate-400">Arquivo de impressão (STL ou 3MF, até 100 MB) - opcional</label>
             <input type="file" id="calc-file" accept=".stl,.3mf" class="text-xs text-slate-400">
             <p id="calc-file-info" class="text-xs text-slate-300"></p>
+            <p id="files-usage" class="text-[11px] text-slate-500"></p>
             <button type="button" id="calc-file-remove" class="hidden text-xs text-red-400 underline">Remover arquivo</button>
           </div>
           <div id="edit-banner" class="hidden p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl text-xs text-amber-300 flex justify-between items-center gap-2"><span>Editando: <b id="edit-name"></b> <span id="edit-note"></span></span><button type="button" onclick="endEdit()" class="underline whitespace-nowrap">Cancelar edição</button></div>
@@ -244,11 +245,18 @@
           </div>
           <div id="fin-summary" class="grid grid-cols-2 md:grid-cols-3 gap-3 text-center"></div>
           <p id="fin-note" class="text-xs text-slate-400"></p>
+          <p id="fin-closed-note" class="text-xs"></p>
+          <div id="fin-actions" class="flex flex-wrap gap-2"></div>
         </div>
         <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 space-y-4">
           <h3 class="font-bold text-white text-base"><i class="fa-solid fa-users text-cyan-400"></i> Pagamento e entrega de cada cliente</h3>
           <p class="text-xs text-slate-400">"Já pagou" segue o período escolhido no resumo acima. "Falta pagar" e "Falta entregar" mostram tudo o que está pendente, de qualquer época.</p>
           <div id="fin-clients" class="space-y-2"></div>
+        </div>
+        <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 space-y-4">
+          <h3 class="font-bold text-white text-base"><i class="fa-solid fa-lock text-amber-400"></i> Meses fechados</h3>
+          <p class="text-xs text-slate-400">Escolha um mês no resumo acima e clique em Fechar este mês. Os totais ficam guardados e os gastos desse mês ficam travados. Para corrigir algo, reabra o mês.</p>
+          <div id="fin-closings" class="space-y-2"></div>
         </div>
         <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 space-y-4">
           <h3 class="font-bold text-white text-base"><i class="fa-solid fa-list text-rose-300"></i> Gastos registrados</h3>
@@ -536,6 +544,11 @@
 
       unsubscribers.push(base.collection('expenses').onSnapshot(snap => {
         allExpenses = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.timestamp || 0) - (a.timestamp || 0));
+        renderFinance();
+      }, onErr));
+
+      unsubscribers.push(base.collection('closings').onSnapshot(snap => {
+        allClosings = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderFinance();
       }, onErr));
 
@@ -1364,6 +1377,7 @@
 
     // ===== Finanças =====
     let allExpenses = [];
+    let allClosings = [];
     const localToday = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     const monthKey = (ts) => { const d = new Date(ts); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
     const monthLabel = (k) => k.slice(5) + '/' + k.slice(0, 4);
@@ -1371,6 +1385,7 @@
 
     $('form-add-expense').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (allClosings.some(c => c.id === $('exp-date').value.slice(0, 7))) { alert('Esse mês está fechado. Reabra o mês para lançar gastos nele.'); return; }
       try {
         await userRef().collection('expenses').add({
           desc: $('exp-desc').value.trim(), category: $('exp-cat').value,
@@ -1381,12 +1396,180 @@
       } catch (err) { showError(err, 'Erro ao salvar gasto'); }
     });
 
+function computeFinance(per) {
+      const paidOrders = allOrders.filter(o => paidOf(o) && stOf(o) !== 'orcamento');
+      const keyOf = (o) => monthKey(o.paidAt || o.timestamp || Date.now());
+      const recv = paidOrders.filter(o => !per || keyOf(o) === per);
+      const exps = allExpenses.filter(e => !per || (e.date || '').slice(0, 7) === per);
+      const val = (o) => num(o.qty) * num(o.unitPrice);
+      const recebido = recv.reduce((a, o) => a + val(o), 0);
+      const gasto = exps.reduce((a, e) => a + num(e.amount), 0);
+      const lucroPecas = recv.reduce((a, o) => {
+        const pr = allProjects.find(x => x.id === o.projectId);
+        return a + (pr ? num(o.qty) * (num(o.unitPrice) * (1 - num(pr.tax) / 100) - num(pr.totalCost)) : 0);
+      }, 0);
+      const unpaid = allOrders.filter(o => !paidOf(o) && stOf(o) !== 'orcamento');
+      const byCat = {};
+      exps.forEach(e => { byCat[e.category || 'Outros'] = (byCat[e.category || 'Outros'] || 0) + num(e.amount); });
+      return {
+        recv, exps, unpaid, byCat, recebido, gasto, lucro: recebido - gasto, lucroPecas,
+        aReceber: unpaid.reduce((a, o) => a + val(o), 0),
+        orcPend: allOrders.filter(o => stOf(o) === 'orcamento').reduce((a, o) => a + val(o), 0),
+        keyOf
+      };
+    }
+
+    function deleteExpense(id) {
+      const e = allExpenses.find(x => x.id === id);
+      if (!e) return;
+      if (allClosings.some(c => c.id === (e.date || '').slice(0, 7))) { alert('Esse mês está fechado. Reabra o mês para excluir gastos dele.'); return; }
+      deleteDoc('expenses', id);
+    }
+
+    async function closeMonth(per) {
+      const now = monthKey(Date.now());
+      if (per > now) { alert('Esse mês ainda não começou.'); return; }
+      const msg = per === now
+        ? 'Esse mês ainda não terminou. Fechar mesmo assim? Você não poderá lançar nem excluir gastos nele sem reabrir.'
+        : `Fechar ${monthLabel(per)}? Os totais ficam guardados e os gastos desse mês ficam travados.`;
+      if (!confirm(msg)) return;
+      const d = computeFinance(per);
+      try {
+        await userRef().collection('closings').doc(per).set({
+          month: per, recebido: d.recebido, gasto: d.gasto, lucro: d.lucro, lucroPecas: d.lucroPecas,
+          aReceber: d.aReceber, orcPend: d.orcPend, nRecebimentos: d.recv.length, nGastos: d.exps.length,
+          byCategory: d.byCat, closedAt: Date.now()
+        });
+        clearError();
+      } catch (e) { showError(e, 'Erro ao fechar o mês'); }
+    }
+
+    async function reopenMonth(per) {
+      if (!confirm(`Reabrir ${monthLabel(per)}? Os gastos poderão ser alterados de novo e o fechamento guardado será apagado.`)) return;
+      try { await userRef().collection('closings').doc(per).delete(); clearError(); }
+      catch (e) { showError(e, 'Erro ao reabrir o mês'); }
+    }
+
+    function renderClosings(per) {
+      const closed = {};
+      allClosings.forEach(c => { closed[c.id] = c; });
+      let html = `<button onclick="generateFinancePDF()" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold py-2.5 px-4 rounded-xl text-xs"><i class="fa-solid fa-file-pdf"></i> Gerar relatório financeiro (PDF)</button>`;
+      if (per) {
+        html += closed[per]
+          ? `<button onclick="reopenMonth('${per}')" class="bg-amber-600 hover:bg-amber-500 text-white font-bold py-2.5 px-4 rounded-xl text-xs"><i class="fa-solid fa-lock-open"></i> Reabrir este mês</button>`
+          : `<button onclick="closeMonth('${per}')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-4 rounded-xl text-xs"><i class="fa-solid fa-lock"></i> Fechar este mês</button>`;
+      }
+      $('fin-actions').innerHTML = html;
+      const note = $('fin-closed-note');
+      if (per && closed[per]) {
+        note.className = 'text-xs text-amber-300';
+        note.innerHTML = `<i class="fa-solid fa-lock"></i> Mês fechado em ${new Date(closed[per].closedAt).toLocaleDateString('pt-BR')}. Lucro guardado no fechamento: <b>${money(closed[per].lucro)}</b>. Os gastos desse mês estão travados.`;
+      } else { note.textContent = ''; }
+
+      const list = [...allClosings].sort((a, b) => b.id.localeCompare(a.id));
+      const totalLucro = list.reduce((a, c) => a + num(c.lucro), 0);
+      $('fin-closings').innerHTML = list.length ? list.map(c => `
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900 p-3 rounded-xl border border-slate-700 text-xs">
+          <div><b class="text-white text-sm">${monthLabel(c.id)}</b> <span class="text-slate-500">· fechado em ${new Date(c.closedAt).toLocaleDateString('pt-BR')}</span><br>
+            <span class="text-slate-300">Recebido <b class="text-emerald-400">${money(c.recebido)}</b> · Gastos <b class="text-rose-300">${money(c.gasto)}</b> · Lucro <b class="${num(c.lucro) < 0 ? 'text-red-400' : 'text-cyan-300'}">${money(c.lucro)}</b></span></div>
+          <div class="flex items-center gap-3"><button onclick="generateFinancePDF('${c.id}')" class="text-cyan-400 hover:text-cyan-300"><i class="fa-solid fa-file-pdf"></i> PDF</button><button onclick="reopenMonth('${c.id}')" class="text-amber-400 hover:text-amber-300">Reabrir</button></div>
+        </div>`).join('') + `<p class="text-xs text-slate-300 text-right">Lucro somado dos meses fechados: <b class="${totalLucro < 0 ? 'text-red-400' : 'text-cyan-300'}">${money(totalLucro)}</b></p>`
+        : '<p class="text-xs text-slate-500">Nenhum mês fechado ainda.</p>';
+    }
+
+    function generateFinancePDF(perArg) {
+      if (!window.jspdf || !window.jspdf.jsPDF) { alert('A biblioteca de PDF não carregou. Confira a internet e recarregue a página (Ctrl + F5).'); return; }
+      try {
+        const per = typeof perArg === 'string' ? perArg : $('fin-period').value;
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+        const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
+        const d = computeFinance(per);
+        const closed = per ? allClosings.find(c => c.id === per) : null;
+        const fdate = (ts) => new Date(ts).toLocaleDateString('pt-BR');
+        const common = { margin: { left: 15, right: 15, bottom: 16 }, styles: { fontSize: 8.5, cellPadding: 2, valign: 'middle', overflow: 'linebreak' } };
+        let y = 16;
+        doc.setFontSize(18); doc.setTextColor(8, 145, 178); doc.text('PrintCost 3D', 15, y);
+        doc.setFontSize(13); doc.setTextColor(30); doc.text(`Relatório Financeiro - ${per ? monthLabel(per) : 'Todo o período'}`, 15, y + 8);
+        doc.setFontSize(9); doc.setTextColor(100);
+        doc.text(`Gerado em ${new Date().toLocaleString('pt-BR')}${closed ? `  |  MÊS FECHADO em ${fdate(closed.closedAt)}` : (per ? '  |  Mês em aberto' : '')}`, 15, y + 14);
+        y += 21;
+
+        const section = (title, head, body, foot, colStyles) => {
+          if (y > H - 45) { doc.addPage(); y = 18; }
+          doc.setFontSize(12); doc.setTextColor(30); doc.text(title, 15, y);
+          if (!body.length) { doc.setFontSize(9); doc.setTextColor(100); doc.text('Nenhum registro.', 15, y + 6); y += 14; return; }
+          doc.autoTable({
+            ...common, startY: y + 3, head: head ? [head] : undefined, body, foot: foot ? [foot] : undefined, showFoot: 'lastPage',
+            headStyles: { fillColor: [71, 85, 105] }, footStyles: { fillColor: [226, 232, 240], textColor: 30, fontStyle: 'bold' },
+            alternateRowStyles: { fillColor: [245, 247, 250] }, columnStyles: colStyles || {}
+          });
+          y = doc.lastAutoTable.finalY + 9;
+        };
+        const right = { halign: 'right' };
+
+        section('Resumo', null, [
+          ['Dinheiro recebido', R(d.recebido)],
+          ['Gastos', R(d.gasto)],
+          ['LUCRO (recebido - gastos)', R(d.lucro)],
+          ['Lucro das peças vendidas (custo calculado de cada projeto)', R(d.lucroPecas)],
+          ['A receber (todos os clientes, situação geral)', R(d.aReceber)],
+          ['Orçamentos pendentes (situação geral)', R(d.orcPend)]
+        ], null, { 0: { fontStyle: 'bold' }, 1: { halign: 'right', cellWidth: 40 } });
+        if (closed) {
+          const diff = Math.abs(num(closed.lucro) - d.lucro) > 0.005;
+          doc.setFontSize(9); doc.setTextColor(diff ? 185 : 100, diff ? 28 : 100, diff ? 28 : 100);
+          const t = doc.splitTextToSize(`Fechamento de ${fdate(closed.closedAt)}: recebido ${R(closed.recebido)}, gastos ${R(closed.gasto)}, lucro ${R(closed.lucro)}.${diff ? ' ATENÇÃO: os valores atuais diferem do fechamento (algum pedido ou pagamento foi alterado depois).' : ''}`, W - 30);
+          doc.text(t, 15, y - 4); y += t.length * 4;
+        }
+
+        const catRows = Object.keys(d.byCat).sort((a, b) => d.byCat[b] - d.byCat[a]).map(c => [c, R(d.byCat[c]), d.gasto ? (d.byCat[c] / d.gasto * 100).toFixed(1).replace('.', ',') + '%' : '-']);
+        section('Gastos por categoria', ['Categoria', 'Total', '% dos gastos'], catRows, ['TOTAL', R(d.gasto), '100%'], { 1: right, 2: right });
+
+        section('Gastos registrados', ['Data', 'Descrição', 'Categoria', 'Valor'],
+          d.exps.map(e => [(e.date || '').split('-').reverse().join('/'), e.desc || '', e.category || '', R(e.amount)]),
+          ['', '', 'TOTAL', R(d.gasto)], { 3: right });
+
+        const val = (o) => num(o.qty) * num(o.unitPrice);
+        section('Recebimentos (pedidos pagos no período)', ['Data', 'Cliente', 'Projeto', 'Qtd', 'Valor'],
+          [...d.recv].sort((a, b) => d.keyOf(a).localeCompare(d.keyOf(b)) || (a.paidAt || a.timestamp || 0) - (b.paidAt || b.timestamp || 0))
+            .map(o => [fdate(o.paidAt || o.timestamp || Date.now()), o.clientName || '', o.projectName || '', String(num(o.qty)), R(val(o))]),
+          ['', '', 'TOTAL', '', R(d.recebido)], { 3: right, 4: right });
+
+        const clientRows = [...allClients.map(c => ({ id: c.id, name: c.name })), { id: '', name: 'Venda avulsa (estoque)' }].map(c => ({
+          name: c.name,
+          got: d.recv.filter(o => (o.clientId || '') === c.id).reduce((a, o) => a + val(o), 0),
+          open: d.unpaid.filter(o => (o.clientId || '') === c.id).reduce((a, o) => a + val(o), 0)
+        })).filter(r => r.got > 0 || r.open > 0).sort((a, b) => b.got - a.got);
+        section('Recebido de cada cliente', ['Cliente', 'Recebido no período', 'Falta pagar (geral)'], clientRows.map(r => [r.name, R(r.got), R(r.open)]), null, { 1: right, 2: right });
+
+        if (!per) {
+          const keys = [...new Set([...d.recv.map(d.keyOf), ...allExpenses.map(e => (e.date || '').slice(0, 7)).filter(Boolean), ...allClosings.map(c => c.id)])].sort();
+          const rows = keys.map(k => { const m = computeFinance(k); return [monthLabel(k), R(m.recebido), R(m.gasto), R(m.lucro), allClosings.some(c => c.id === k) ? 'Fechado' : 'Aberto']; });
+          section('Resumo mês a mês', ['Mês', 'Recebido', 'Gastos', 'Lucro', 'Situação'], rows, ['TOTAL', R(d.recebido), R(d.gasto), R(d.lucro), ''], { 1: right, 2: right, 3: right });
+        }
+
+        doc.setFontSize(8); doc.setTextColor(120);
+        const note = doc.splitTextToSize('Lucro = dinheiro recebido menos gastos registrados. Se houve compra de material que ainda não virou peça vendida, o lucro do mês aparece menor. O mês de cada recebimento é o da data em que o pedido foi marcado como pago.', W - 30);
+        if (y > H - 30) { doc.addPage(); y = 18; }
+        doc.text(note, 15, y);
+
+        const pages = doc.getNumberOfPages();
+        for (let i = 1; i <= pages; i++) {
+          doc.setPage(i); doc.setFontSize(8); doc.setTextColor(120);
+          doc.text('PrintCost 3D', 15, H - 7);
+          doc.text(`Página ${i} de ${pages}`, W - 15, H - 7, { align: 'right' });
+        }
+        doc.save(`financeiro-${per || 'completo'}.pdf`);
+      } catch (e) { showError(e, 'Erro ao gerar o relatório financeiro'); }
+    }
+
     function renderFinance() {
       const paidOrders = allOrders.filter(o => paidOf(o) && stOf(o) !== 'orcamento');
       const keyOf = (o) => monthKey(o.paidAt || o.timestamp || Date.now());
       const sel = $('fin-period');
       const cur = sel.value;
-      const keys = [...new Set([...paidOrders.map(keyOf), ...allExpenses.map(e => (e.date || '').slice(0, 7)).filter(Boolean)])].sort().reverse();
+      const keys = [...new Set([...paidOrders.map(keyOf), ...allExpenses.map(e => (e.date || '').slice(0, 7)).filter(Boolean), ...allClosings.map(c => c.id), monthKey(Date.now())])].sort().reverse();
       sel.innerHTML = '<option value="">Todo o período</option>' + keys.map(k => `<option value="${k}">${monthLabel(k)}</option>`).join('');
       sel.value = keys.includes(cur) ? cur : '';
       const per = sel.value;
@@ -1438,8 +1621,9 @@
       $('fin-expenses').innerHTML = exps.length ? exps.map(e => `
         <div class="flex items-center justify-between gap-2 bg-slate-900 p-2.5 rounded-lg border border-slate-700 text-xs">
           <div class="min-w-0"><b class="text-white">${esc(e.desc)}</b><br><span class="text-slate-400">${esc((e.date || '').split('-').reverse().join('/'))} · ${esc(e.category || '')}</span></div>
-          <div class="flex items-center gap-3 shrink-0"><b class="text-rose-300">${money(e.amount)}</b><button onclick="deleteDoc('expenses', '${esc(e.id)}')" class="text-red-400 hover:text-red-300" title="Excluir"><i class="fa-solid fa-trash"></i></button></div>
+          <div class="flex items-center gap-3 shrink-0"><b class="text-rose-300">${money(e.amount)}</b><button onclick="deleteExpense('${esc(e.id)}')" class="text-red-400 hover:text-red-300" title="Excluir"><i class="fa-solid fa-trash"></i></button></div>
         </div>`).join('') : '<p class="text-xs text-slate-500">Nenhum gasto registrado nesse período.</p>';
+      renderClosings(per);
     }
 
     // ===== Estoque =====
@@ -1841,7 +2025,7 @@
     let pendingFile = null;
     let removeFile = false;
     let currentFileName = '';
-    const MAX_FILE = 30 * 1024 * 1024;
+    const MAX_FILE = 100 * 1024 * 1024;
 
     function updateFileInfo() {
       const info = $('calc-file-info');
@@ -1945,14 +2129,15 @@
       const f = e.target.files[0];
       if (!f) return;
       if (!/\.(stl|3mf)$/i.test(f.name)) { alert('Envie um arquivo .stl ou .3mf'); e.target.value = ''; return; }
-      if (f.size > MAX_FILE) { alert('Arquivo muito grande (máximo 30 MB).'); e.target.value = ''; return; }
+      if (f.size > MAX_FILE) { alert('Arquivo muito grande (máximo 100 MB).'); e.target.value = ''; return; }
+      if (f.size > 30 * 1024 * 1024 && !confirm(`Arquivo grande (${(f.size / 1048576).toFixed(0)} MB). O envio pode demorar alguns minutos e ocupa espaço do seu limite gratuito (cerca de 1 GB no total). Continuar?`)) { e.target.value = ''; return; }
       pendingFile = f; removeFile = false;
       updateFileInfo();
       if (currentImage) return; // já existe foto: não troca
       const info = $('calc-file-info');
       info.textContent += ' · gerando imagem...';
       let prev = null;
-      try { prev = /\.3mf$/i.test(f.name) ? await thumbFrom3mf(f) : renderSTL(await f.arrayBuffer()); }
+      try { prev = /\.3mf$/i.test(f.name) ? await thumbFrom3mf(f) : (f.size > 40 * 1024 * 1024 ? null : renderSTL(await f.arrayBuffer())); }
       catch (err) { console.warn('Sem prévia do arquivo:', err); }
       updateFileInfo();
       if (prev) { setImage(prev); info.textContent += ' · imagem gerada do arquivo'; }
@@ -2043,6 +2228,8 @@
     function renderProjects() {
       const term = $('proj-search').value.trim().toLowerCase();
       $('cat-list').innerHTML = [...new Set(allProjects.map(p => p.category).filter(Boolean))].map(c => `<option value="${esc(c)}">`).join('');
+      const usedMB = allProjects.reduce((a, p) => a + num(p.fileSize), 0) / 1048576;
+      $('files-usage').textContent = `Espaço usado pelos arquivos enviados: ${usedMB.toFixed(1)} MB de cerca de 1024 MB do plano gratuito.`;
 
       let rev = 0, profit = 0, sold = 0, prod = 0, toReceive = 0;
       allOrders.forEach(o => {
