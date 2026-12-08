@@ -87,6 +87,7 @@
         <button id="tab-btn-stock" onclick="switchTab('stock')" class="tab-btn flex flex-col items-center justify-center gap-1 py-3 px-2 rounded-xl border border-slate-700 bg-slate-800 text-slate-300 hover:border-cyan-500 transition-colors"><i class="fa-solid fa-boxes-stacked text-lg"></i><span class="text-[11px] font-semibold leading-tight text-center">Estoque</span></button>
         <button id="tab-btn-clients" onclick="switchTab('clients')" class="tab-btn flex flex-col items-center justify-center gap-1 py-3 px-2 rounded-xl border border-slate-700 bg-slate-800 text-slate-300 hover:border-cyan-500 transition-colors"><i class="fa-solid fa-users text-lg"></i><span class="text-[11px] font-semibold leading-tight text-center">Clientes</span></button>
         <button id="tab-btn-wholesale" onclick="switchTab('wholesale')" class="tab-btn flex flex-col items-center justify-center gap-1 py-3 px-2 rounded-xl border border-slate-700 bg-slate-800 text-slate-300 hover:border-cyan-500 transition-colors"><i class="fa-solid fa-store text-lg"></i><span class="text-[11px] font-semibold leading-tight text-center">Atacado / Lojas</span></button>
+        <button id="tab-btn-materials" onclick="switchTab('materials')" class="tab-btn flex flex-col items-center justify-center gap-1 py-3 px-2 rounded-xl border border-slate-700 bg-slate-800 text-slate-300 hover:border-cyan-500 transition-colors"><i class="fa-solid fa-boxes-packing text-lg"></i><span class="text-[11px] font-semibold leading-tight text-center">Materiais</span></button>
         <button id="tab-btn-finance" onclick="switchTab('finance')" class="tab-btn flex flex-col items-center justify-center gap-1 py-3 px-2 rounded-xl border border-slate-700 bg-slate-800 text-slate-300 hover:border-cyan-500 transition-colors"><i class="fa-solid fa-wallet text-lg"></i><span class="text-[11px] font-semibold leading-tight text-center">Finanças</span></button>
         <button id="tab-btn-config" onclick="switchTab('config')" class="tab-btn flex flex-col items-center justify-center gap-1 py-3 px-2 rounded-xl border border-slate-700 bg-slate-800 text-slate-300 hover:border-cyan-500 transition-colors"><i class="fa-solid fa-bolt text-lg"></i><span class="text-[11px] font-semibold leading-tight text-center">Energia e Ajustes</span></button>
       </nav>
@@ -227,6 +228,47 @@
         </div>
       </div>
 
+      <!-- MATERIAIS -->
+      <div id="tab-materials" class="tab-content hidden space-y-6">
+        <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 space-y-4">
+          <h3 class="font-bold text-white text-base"><i class="fa-solid fa-boxes-packing text-violet-300"></i> Meus materiais</h3>
+          <p class="text-xs text-slate-400">Controle o que você tem guardado. Quando acabar um rolo, clique em "Acabou 1 rolo" e o estoque diminui. Quando comprar mais, use "+ 1 rolo" ou informe o que está a caminho e clique em Chegou. Esses valores alimentam a aba Finanças.</p>
+          <div id="mat-summary" class="grid grid-cols-2 md:grid-cols-4 gap-3 text-center"></div>
+        </div>
+        <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 space-y-4">
+          <h3 class="font-bold text-white text-base"><i class="fa-solid fa-cart-shopping text-emerald-400"></i> Registrar uma compra</h3>
+          <p class="text-xs text-slate-400">Registre aqui o que você comprou. O site soma ao seu estoque (ou deixa "a caminho", se ainda não chegou) e já lança o gasto nas Finanças, sem você precisar registrar duas vezes.</p>
+          <form id="form-buy" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <select id="buy-item" required class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white"></select>
+            <input type="text" id="buy-newname" placeholder="Nome do novo material (ex: Tinta acrílica azul)" class="hidden w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white">
+            <input type="number" id="buy-qty" min="0.1" step="0.1" value="1" required placeholder="Quantidade (rolos / unidades)" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white">
+            <input type="number" id="buy-unit" min="0" step="0.01" required placeholder="Valor de cada (R$)" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white">
+            <input type="date" id="buy-date" required class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white">
+            <select id="buy-arrived" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white"><option value="1">Já chegou: entra no meu estoque agora</option><option value="0">Ainda a caminho (comprado, não chegou)</option></select>
+            <select id="buy-cat" class="hidden w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white"><option>Tinta / material de pintura</option><option>Embalagem</option><option>Equipamento / peças</option><option>Outros</option></select>
+            <label class="md:col-span-2 flex items-center gap-2 text-sm text-slate-300"><input type="checkbox" id="buy-log" checked class="w-4 h-4"> Lançar o gasto nas Finanças</label>
+            <p id="buy-total" class="md:col-span-2 text-sm font-bold text-emerald-400"></p>
+            <button type="submit" class="md:col-span-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl text-sm transition-colors">Registrar compra</button>
+          </form>
+          <h4 class="text-sm font-bold text-slate-300 pt-3 border-t border-slate-700">Compras registradas</h4>
+          <div id="buy-list" class="space-y-2"></div>
+        </div>
+        <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 space-y-4">
+          <h3 class="font-bold text-white text-base"><i class="fa-solid fa-fill-drip text-cyan-400"></i> Filamentos (rolos)</h3>
+          <div id="mat-filaments" class="space-y-3"></div>
+        </div>
+        <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 space-y-4">
+          <h3 class="font-bold text-white text-base"><i class="fa-solid fa-paint-roller text-amber-400"></i> Outros materiais (tintas, embalagens, etc.)</h3>
+          <form id="form-add-material" class="grid grid-cols-1 md:grid-cols-4 gap-3">
+            <input type="text" id="mat-name" required placeholder="Material (ex: Tinta acrílica branca)" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white">
+            <input type="number" id="mat-qty" min="0" step="0.1" value="1" required placeholder="Quantidade (unidades)" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white">
+            <input type="number" id="mat-unit" min="0" step="0.01" required placeholder="Valor de cada (R$)" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white">
+            <button type="submit" class="bg-violet-600 hover:bg-violet-500 text-white font-bold py-3 rounded-xl text-sm transition-colors">Adicionar material</button>
+          </form>
+          <div id="mat-others" class="space-y-3"></div>
+        </div>
+      </div>
+
       <!-- FINANÇAS -->
       <div id="tab-finance" class="tab-content hidden space-y-6">
         <div id="fin-verdict"></div>
@@ -255,14 +297,8 @@
         </div>
         <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 space-y-4">
           <h3 class="font-bold text-white text-base"><i class="fa-solid fa-boxes-packing text-violet-300"></i> Material em estoque (filamentos)</h3>
-          <p class="text-xs text-slate-400">O que você gastou em filamento aparece em Gastos, mas parte dele ainda é material guardado. Aqui está o valor do que você ainda tem e do que está a caminho. Atualize as quantidades na aba Filamentos.</p>
+          <p class="text-xs text-slate-400">O que você gastou em filamento aparece em Gastos, mas parte dele ainda é material guardado. Aqui está o valor do que você ainda tem e do que está a caminho. Para mudar as quantidades, use a aba Materiais.</p>
           <div id="fin-material" class="space-y-2"></div>
-          <form id="form-add-material" class="grid grid-cols-1 md:grid-cols-4 gap-3 pt-3 border-t border-slate-700">
-            <input type="text" id="mat-name" required placeholder="Outro material (ex: Tinta acrílica, primer)" class="bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white">
-            <input type="number" id="mat-value" step="0.01" min="0" required placeholder="Valor em estoque hoje (R$)" class="bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white">
-            <input type="number" id="mat-incoming" step="0.01" min="0" placeholder="A caminho (R$, opcional)" class="bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white">
-            <button type="submit" class="bg-violet-600 hover:bg-violet-500 text-white font-bold py-3 rounded-xl text-sm transition-colors">Adicionar material</button>
-          </form>
         </div>
         <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 space-y-4">
           <h3 class="font-bold text-white text-base"><i class="fa-solid fa-users text-cyan-400"></i> Pagamento e entrega de cada cliente</h3>
@@ -575,6 +611,11 @@
       unsubscribers.push(base.collection('expenses').onSnapshot(snap => {
         allExpenses = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.timestamp || 0) - (a.timestamp || 0));
         renderFinance();
+      }, onErr));
+
+      unsubscribers.push(base.collection('purchases').onSnapshot(snap => {
+        allPurchases = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.timestamp || 0) - (a.timestamp || 0));
+        renderMaterialsTab();
       }, onErr));
 
       unsubscribers.push(base.collection('materials').onSnapshot(snap => {
@@ -1670,6 +1711,7 @@
     let allExpenses = [];
     let allClosings = [];
     let allMaterials = [];
+    let allPurchases = [];
     const materialStockValue = () => localFilaments.reduce((a, f) => a + num(f.stock) * num(f.price), 0) + allMaterials.reduce((a, m) => a + num(m.value), 0);
     const materialIncomingValue = () => localFilaments.reduce((a, f) => a + num(f.incoming) * num(f.price), 0) + allMaterials.reduce((a, m) => a + num(m.incoming), 0);
     const localToday = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -1889,7 +1931,7 @@
         })).filter(r => r.got > 0 || r.open > 0).sort((a, b) => b.got - a.got);
         section('Recebido de cada cliente', ['Cliente', 'Recebido no período', 'Falta pagar (geral)'], clientRows.map(r => [r.name, R(r.got), R(r.open)]), null, { 1: right, 2: right });
 
-        const matRows = [...localFilaments.filter(f => num(f.stock) > 0 || num(f.incoming) > 0).map(f => [f.name || '', String(num(f.stock)), R(num(f.stock) * num(f.price)), String(num(f.incoming)), R(num(f.incoming) * num(f.price))]), ...allMaterials.map(m => [m.name || '', '-', R(m.value), '-', R(m.incoming)])];
+        const matRows = [...localFilaments.filter(f => num(f.stock) > 0 || num(f.incoming) > 0).map(f => [f.name || '', String(num(f.stock)), R(num(f.stock) * num(f.price)), String(num(f.incoming)), R(num(f.incoming) * num(f.price))]), ...allMaterials.filter(m => matQty(m) > 0 || matIncQty(m) > 0).map(m => [m.name || '', String(matQty(m)), R(matQty(m) * matUnit(m)), String(matIncQty(m)), R(matIncQty(m) * matUnit(m))])];
         section('Material em estoque (situação de hoje)', ['Filamento', 'Rolos em estoque', 'Valor em estoque', 'Rolos a caminho', 'Valor a chegar'], matRows, ['TOTAL', '', R(d.material), '', R(d.materialIncoming)], { 1: right, 2: right, 3: right, 4: right });
 
         if (!per) {
@@ -1913,42 +1955,271 @@
       } catch (e) { showError(e, 'Erro ao gerar o relatório financeiro'); }
     }
 
-function renderMaterial() {
-      const fils = localFilaments.filter(f => num(f.stock) > 0 || num(f.incoming) > 0);
-      const rowsF = fils.map(f => `
+// ----- materiais: valores (compatível com cadastros antigos, que só tinham "value" em R$) -----
+    const matUnit = (m) => m.unitPrice !== undefined ? num(m.unitPrice) : (num(m.value) > 0 ? num(m.value) : num(m.incoming));
+    const matQty = (m) => m.qty !== undefined ? num(m.qty) : (num(m.value) > 0 ? 1 : 0);
+    const matIncQty = (m) => m.incomingQty !== undefined ? num(m.incomingQty) : (num(m.incoming) > 0 ? (matUnit(m) ? num(m.incoming) / matUnit(m) : 1) : 0);
+
+    function renderMaterial() { // resumo somente leitura na aba Finanças
+      const rowsF = localFilaments.filter(f => num(f.stock) > 0 || num(f.incoming) > 0).map(f => `
         <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900 p-3 rounded-xl border border-slate-700 text-xs">
           <b class="text-white text-sm">${esc(f.name)}</b>
           <span class="text-slate-300">Em estoque: <b class="text-violet-300">${num(f.stock)} rolo(s)</b> (${money(num(f.stock) * num(f.price))}) · A caminho: <b class="text-blue-300">${num(f.incoming)}</b> (${money(num(f.incoming) * num(f.price))})</span>
         </div>`).join('');
-      const rowsM = allMaterials.map(m => `
+      const rowsM = allMaterials.filter(m => matQty(m) > 0 || matIncQty(m) > 0).map(m => `
         <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900 p-3 rounded-xl border border-slate-700 text-xs">
           <b class="text-white text-sm">${esc(m.name)}</b>
-          <div class="flex flex-wrap items-center gap-2 text-slate-300">
-            <label>Em estoque R$ <input type="number" step="0.01" min="0" id="mv-${esc(m.id)}" value="${num(m.value)}" class="w-20 bg-slate-800 border border-slate-600 rounded-lg p-1 text-white"></label>
-            <label>A caminho R$ <input type="number" step="0.01" min="0" id="mi-${esc(m.id)}" value="${num(m.incoming)}" class="w-20 bg-slate-800 border border-slate-600 rounded-lg p-1 text-white"></label>
-            <button onclick="saveMaterial('${esc(m.id)}')" class="text-cyan-400 hover:text-cyan-300 font-bold">Salvar</button>
-            <button onclick="deleteDoc('materials', '${esc(m.id)}')" class="text-red-400 hover:text-red-300" title="Excluir"><i class="fa-solid fa-trash"></i></button>
-          </div>
+          <span class="text-slate-300">Em estoque: <b class="text-violet-300">${matQty(m)} un.</b> (${money(matQty(m) * matUnit(m))}) · A caminho: <b class="text-blue-300">${matIncQty(m)}</b> (${money(matIncQty(m) * matUnit(m))})</span>
         </div>`).join('');
       $('fin-material').innerHTML = (rowsF || rowsM)
         ? rowsF + rowsM + `<p class="text-xs text-slate-300 text-right">Total em estoque: <b class="text-violet-300">${money(materialStockValue())}</b> · A chegar: <b class="text-blue-300">${money(materialIncomingValue())}</b></p>`
-        : '<p class="text-xs text-slate-500">Nenhum material cadastrado. Filamentos: informe os rolos na aba Filamentos. Tintas e outros: use o formulário abaixo.</p>';
+        : '<p class="text-xs text-slate-500">Nenhum material cadastrado. Use a aba Materiais.</p>';
+      renderMaterialsTab();
     }
 
+    // ----- aba Materiais -----
+    function renderMaterialsTab() {
+      const fils = [...localFilaments].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+      const rolls = fils.reduce((a, f) => a + num(f.stock), 0);
+      const low = fils.filter(f => num(f.stock) <= 1).length;
+      const tile = (t, v, c) => `<div class="bg-slate-900 p-3 rounded-xl border border-slate-700"><span class="text-[10px] text-slate-400 block uppercase">${t}</span><span class="font-bold text-sm ${c}">${v}</span></div>`;
+      $('mat-summary').innerHTML = tile('Valor em estoque', money(materialStockValue()), 'text-violet-300') + tile('Valor a chegar', money(materialIncomingValue()), 'text-blue-300') +
+        tile('Rolos de filamento', rolls, 'text-cyan-300') + tile('Filamentos acabando (0 ou 1 rolo)', low, low ? 'text-amber-400' : 'text-slate-300');
+      const inp = 'w-16 bg-slate-800 border border-slate-600 rounded-lg p-1.5 text-white';
+      const btn = 'py-1.5 px-3 rounded-lg font-bold text-white';
+
+      $('mat-filaments').innerHTML = fils.length ? fils.map(f => {
+        const st = num(f.stock), id = esc(f.id);
+        const color = st <= 0 ? 'text-red-400' : (st <= 1 ? 'text-amber-400' : 'text-cyan-300');
+        const border = st <= 0 ? 'border-red-500/60' : (st <= 1 ? 'border-amber-500/60' : 'border-slate-700');
+        return `
+        <div class="bg-slate-900 p-3 rounded-xl border ${border} space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <div class="min-w-0"><p class="font-bold text-sm text-cyan-400 break-words">${esc(f.name)}</p><p class="text-[11px] text-slate-400">${money(f.price)} por rolo · valor em estoque ${money(st * num(f.price))}</p></div>
+            <div class="text-center shrink-0"><p class="text-[10px] uppercase text-slate-400">Em estoque</p><p class="text-3xl font-black ${color}">${st}</p><p class="text-[10px] ${color}">${st <= 0 ? 'ACABOU' : (st <= 1 ? 'último rolo' : 'rolos')}</p></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs text-slate-300">
+            <button onclick="filAdjust('${id}', -1)" class="bg-red-600/80 hover:bg-red-500 ${btn}">- Acabou 1 rolo</button>
+            <button onclick="filAdjust('${id}', 1)" class="bg-emerald-600 hover:bg-emerald-500 ${btn}">+ 1 rolo</button>
+            <label>Definir total <input type="number" step="0.1" min="0" id="ms-${id}" value="${st}" class="${inp}"></label>
+            <label>A caminho <input type="number" step="0.1" min="0" id="mn-${id}" value="${num(f.incoming)}" class="${inp}"></label>
+            <button onclick="filSaveTab('${id}')" class="text-cyan-400 hover:text-cyan-300 font-bold">Salvar</button>
+            ${num(f.incoming) > 0 ? `<button onclick="filArrived('${id}')" class="text-emerald-400 hover:text-emerald-300 font-bold">Chegou (${num(f.incoming)})</button>` : ''}
+          </div>
+        </div>`;
+      }).join('') : '<p class="text-xs text-slate-500">Nenhum filamento cadastrado. Cadastre na aba Filamentos e ele aparece aqui.</p>';
+
+      $('mat-others').innerHTML = allMaterials.length ? allMaterials.map(m => {
+        const q = matQty(m), id = esc(m.id);
+        const color = q <= 0 ? 'text-red-400' : (q <= 1 ? 'text-amber-400' : 'text-cyan-300');
+        return `
+        <div class="bg-slate-900 p-3 rounded-xl border ${q <= 0 ? 'border-red-500/60' : 'border-slate-700'} space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <div class="min-w-0"><p class="font-bold text-sm text-amber-300 break-words">${esc(m.name)}</p><p class="text-[11px] text-slate-400">${money(matUnit(m))} cada · valor em estoque ${money(q * matUnit(m))}</p></div>
+            <div class="text-center shrink-0"><p class="text-[10px] uppercase text-slate-400">Em estoque</p><p class="text-3xl font-black ${color}">${q}</p><p class="text-[10px] ${color}">${q <= 0 ? 'ACABOU' : 'un.'}</p></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs text-slate-300">
+            <button onclick="matAdjust('${id}', -1)" class="bg-red-600/80 hover:bg-red-500 ${btn}">- Usei 1</button>
+            <button onclick="matAdjust('${id}', 1)" class="bg-emerald-600 hover:bg-emerald-500 ${btn}">+ 1</button>
+            <label>Definir total <input type="number" step="0.1" min="0" id="oq-${id}" value="${q}" class="${inp}"></label>
+            <label>A caminho <input type="number" step="0.1" min="0" id="oi-${id}" value="${matIncQty(m)}" class="${inp}"></label>
+            <label>R$ cada <input type="number" step="0.01" min="0" id="ou-${id}" value="${matUnit(m).toFixed(2)}" class="w-20 bg-slate-800 border border-slate-600 rounded-lg p-1.5 text-white"></label>
+            <button onclick="matSaveTab('${id}')" class="text-cyan-400 hover:text-cyan-300 font-bold">Salvar</button>
+            ${matIncQty(m) > 0 ? `<button onclick="matArrived('${id}')" class="text-emerald-400 hover:text-emerald-300 font-bold">Chegou (${matIncQty(m)})</button>` : ''}
+            <button onclick="deleteDoc('materials', '${id}')" class="text-red-400 hover:text-red-300 ml-auto" title="Excluir"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>`;
+      }).join('') : '<p class="text-xs text-slate-500">Nenhum outro material ainda. Adicione tintas, embalagens e o que mais você guarda.</p>';
+      renderBuyForm();
+      renderPurchases();
+    }
+
+    async function filAdjust(id, delta) {
+      const f = localFilaments.find(x => x.id === id);
+      if (!f) return;
+      try { await userRef().collection('filaments').doc(id).update({ stock: Math.max(0, num(f.stock) + delta) }); clearError(); }
+      catch (e) { showError(e, 'Erro ao ajustar o estoque'); }
+    }
+    async function filSaveTab(id) {
+      try {
+        await userRef().collection('filaments').doc(id).update({ stock: Math.max(0, parseFloat($('ms-' + id).value) || 0), incoming: Math.max(0, parseFloat($('mn-' + id).value) || 0) });
+        clearError();
+      } catch (e) { showError(e, 'Erro ao salvar o estoque'); }
+    }
+
+    async function matWrite(id, qty, inc, unit) {
+      try {
+        await userRef().collection('materials').doc(id).update({ qty, incomingQty: inc, unitPrice: unit, value: qty * unit, incoming: inc * unit });
+        clearError();
+      } catch (e) { showError(e, 'Erro ao salvar o material'); }
+    }
+    function matAdjust(id, delta) {
+      const m = allMaterials.find(x => x.id === id);
+      if (m) matWrite(id, Math.max(0, matQty(m) + delta), matIncQty(m), matUnit(m));
+    }
+    function matSaveTab(id) {
+      matWrite(id, Math.max(0, parseFloat($('oq-' + id).value) || 0), Math.max(0, parseFloat($('oi-' + id).value) || 0), Math.max(0, parseFloat($('ou-' + id).value) || 0));
+    }
+    async function matArrived(id) {
+      const m = allMaterials.find(x => x.id === id);
+      if (!m) return;
+      try {
+        const q = matQty(m) + matIncQty(m), u = matUnit(m);
+        const batch = db.batch();
+        batch.update(userRef().collection('materials').doc(id), { qty: q, incomingQty: 0, unitPrice: u, value: q * u, incoming: 0 });
+        allPurchases.filter(p => p.itemId === id && !p.arrived).forEach(p => batch.update(userRef().collection('purchases').doc(p.id), { arrived: true }));
+        await batch.commit();
+        clearError();
+      } catch (e) { showError(e, 'Erro ao registrar a chegada'); }
+    }
     $('form-add-material').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const qty = Math.max(0, parseFloat($('mat-qty').value) || 0), unit = Math.max(0, parseFloat($('mat-unit').value) || 0);
       try {
-        await userRef().collection('materials').add({ name: $('mat-name').value.trim(), value: parseFloat($('mat-value').value) || 0, incoming: parseFloat($('mat-incoming').value) || 0, timestamp: Date.now() });
+        await userRef().collection('materials').add({ name: $('mat-name').value.trim(), qty, unitPrice: unit, incomingQty: 0, value: qty * unit, incoming: 0, timestamp: Date.now() });
         e.target.reset();
         clearError();
       } catch (err) { showError(err, 'Erro ao salvar o material'); }
     });
 
-    async function saveMaterial(id) {
+// ----- compras -----
+    $('buy-date').value = localToday();
+    function buyUpdateTotal() {
+      const t = (parseFloat($('buy-qty').value) || 0) * (parseFloat($('buy-unit').value) || 0);
+      $('buy-total').textContent = t > 0 ? `Total da compra: ${money(t)}` : '';
+    }
+    function buyItemChanged(prefill) {
+      const v = $('buy-item').value;
+      $('buy-newname').classList.toggle('hidden', v !== '__new__');
+      $('buy-cat').classList.toggle('hidden', v.startsWith('f:') || !v);
+      if (prefill) {
+        if (v.startsWith('f:')) { const f = localFilaments.find(x => x.id === v.slice(2)); if (f) $('buy-unit').value = num(f.price).toFixed(2); }
+        else if (v.startsWith('m:')) { const m = allMaterials.find(x => x.id === v.slice(2)); if (m) $('buy-unit').value = matUnit(m).toFixed(2); }
+        else $('buy-unit').value = '';
+      }
+      buyUpdateTotal();
+    }
+    function renderBuyForm() {
+      const sel = $('buy-item'), cur = sel.value;
+      const fils = [...localFilaments].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+      sel.innerHTML = '<option value="">Escolha o que comprou</option>' +
+        (fils.length ? `<optgroup label="Filamentos">${fils.map(f => `<option value="f:${esc(f.id)}">${esc(f.name)}</option>`).join('')}</optgroup>` : '') +
+        (allMaterials.length ? `<optgroup label="Outros materiais">${allMaterials.map(m => `<option value="m:${esc(m.id)}">${esc(m.name)}</option>`).join('')}</optgroup>` : '') +
+        '<option value="__new__">+ Novo material (tinta, embalagem, etc.)</option>';
+      if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
+      buyItemChanged(false);
+    }
+    $('buy-item').addEventListener('change', () => buyItemChanged(true));
+    $('buy-qty').addEventListener('input', buyUpdateTotal);
+    $('buy-unit').addEventListener('input', buyUpdateTotal);
+
+    $('form-buy').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const sel = $('buy-item').value;
+      const qty = parseFloat($('buy-qty').value) || 0, unit = parseFloat($('buy-unit').value) || 0;
+      const date = $('buy-date').value, arrived = $('buy-arrived').value === '1', log = $('buy-log').checked;
+      if (!sel) { alert('Escolha o que você comprou.'); return; }
+      if (qty <= 0) { alert('Informe a quantidade comprada.'); return; }
+      if (log && allClosings.some(c => c.id === date.slice(0, 7))) { alert('O mês dessa compra está fechado. Reabra o mês em Finanças ou desmarque "Lançar o gasto".'); return; }
+      const total = qty * unit;
+      const col = (n) => userRef().collection(n);
+      const inc = firebase.firestore.FieldValue.increment;
+      let itemType, itemId, name, category;
+      const batch = db.batch();
       try {
-        await userRef().collection('materials').doc(id).update({ value: parseFloat($('mv-' + id).value) || 0, incoming: parseFloat($('mi-' + id).value) || 0 });
+        if (sel.startsWith('f:')) {
+          const f = localFilaments.find(x => x.id === sel.slice(2));
+          if (!f) return;
+          itemType = 'filament'; itemId = f.id; name = f.name; category = 'Filamento';
+          batch.update(col('filaments').doc(itemId), arrived ? { stock: inc(qty) } : { incoming: inc(qty) });
+        } else if (sel.startsWith('m:')) {
+          const m = allMaterials.find(x => x.id === sel.slice(2));
+          if (!m) return;
+          itemType = 'material'; itemId = m.id; name = m.name; category = $('buy-cat').value;
+          const oq = matQty(m), oi = matIncQty(m), ou = matUnit(m);
+          const nq = oq + (arrived ? qty : 0), ni = oi + (arrived ? 0 : qty);
+          const nu = (oq + oi + qty) > 0 ? ((oq + oi) * ou + qty * unit) / (oq + oi + qty) : unit; // preço médio
+          batch.update(col('materials').doc(itemId), { qty: nq, incomingQty: ni, unitPrice: nu, value: nq * nu, incoming: ni * nu });
+        } else {
+          name = $('buy-newname').value.trim();
+          if (!name) { alert('Informe o nome do novo material.'); return; }
+          itemType = 'material'; category = $('buy-cat').value;
+          itemId = col('materials').doc().id;
+          batch.set(col('materials').doc(itemId), { name, qty: arrived ? qty : 0, incomingQty: arrived ? 0 : qty, unitPrice: unit, value: arrived ? total : 0, incoming: arrived ? 0 : total, timestamp: Date.now() });
+        }
+        const pref = col('purchases').doc();
+        let expenseId = '';
+        if (log) {
+          const eref = col('expenses').doc();
+          expenseId = eref.id;
+          batch.set(eref, { desc: `Compra: ${name} (${qty} x ${R(unit)})`, category, amount: total, date, timestamp: Date.now(), purchaseId: pref.id });
+        }
+        batch.set(pref, { itemType, itemId, name, qty, unit, total, date, arrived, expenseId, category, timestamp: Date.now() });
+        await batch.commit();
+        $('buy-qty').value = '1'; $('buy-unit').value = ''; $('buy-newname').value = ''; $('buy-date').value = localToday();
+        $('buy-item').value = ''; buyItemChanged(false);
         clearError();
-      } catch (e) { showError(e, 'Erro ao salvar o material'); }
+      } catch (err) { showError(err, 'Erro ao registrar a compra'); }
+    });
+
+    function renderPurchases() {
+      const list = allPurchases.slice(0, 30);
+      $('buy-list').innerHTML = list.length ? list.map(p => `
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900 p-3 rounded-xl border border-slate-700 text-xs">
+          <div class="min-w-0">
+            <b class="text-white text-sm">${esc(p.name)}</b>
+            <span class="px-2 py-0.5 rounded-full ml-1 ${p.arrived ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}">${p.arrived ? 'No estoque' : 'A caminho'}</span><br>
+            <span class="text-slate-300">${num(p.qty)} x ${money(p.unit)} = <b>${money(p.total)}</b></span>
+            <span class="text-slate-500">· ${esc((p.date || '').split('-').reverse().join('/'))}${p.expenseId ? ' · gasto lançado' : ' · sem gasto lançado'}</span>
+          </div>
+          <div class="flex items-center gap-3">
+            ${p.arrived ? '' : `<button onclick="arrivePurchase('${esc(p.id)}')" class="text-emerald-400 hover:text-emerald-300 font-bold">Chegou</button>`}
+            <button onclick="undoPurchase('${esc(p.id)}')" class="text-red-400 hover:text-red-300" title="Desfazer compra"><i class="fa-solid fa-rotate-left"></i> Desfazer</button>
+          </div>
+        </div>`).join('') : '<p class="text-xs text-slate-500">Nenhuma compra registrada ainda.</p>';
+    }
+
+    async function arrivePurchase(id) {
+      const p = allPurchases.find(x => x.id === id);
+      if (!p || p.arrived) return;
+      try {
+        const batch = db.batch();
+        batch.update(userRef().collection('purchases').doc(id), { arrived: true });
+        if (p.itemType === 'filament') {
+          const f = localFilaments.find(x => x.id === p.itemId);
+          if (f) batch.update(userRef().collection('filaments').doc(f.id), { stock: num(f.stock) + num(p.qty), incoming: Math.max(0, num(f.incoming) - num(p.qty)) });
+        } else {
+          const m = allMaterials.find(x => x.id === p.itemId);
+          if (m) { const q = matQty(m) + num(p.qty), i = Math.max(0, matIncQty(m) - num(p.qty)), u = matUnit(m); batch.update(userRef().collection('materials').doc(m.id), { qty: q, incomingQty: i, unitPrice: u, value: q * u, incoming: i * u }); }
+        }
+        await batch.commit();
+        clearError();
+      } catch (e) { showError(e, 'Erro ao registrar a chegada'); }
+    }
+
+    async function undoPurchase(id) {
+      const p = allPurchases.find(x => x.id === id);
+      if (!p) return;
+      const ex = p.expenseId ? allExpenses.find(e => e.id === p.expenseId) : null;
+      if (ex && allClosings.some(c => c.id === (ex.date || '').slice(0, 7))) { alert('O mês dessa compra está fechado. Reabra o mês em Finanças para desfazê-la.'); return; }
+      if (!confirm('Desfazer esta compra? O estoque volta como estava e o gasto lançado nas Finanças é excluído.')) return;
+      try {
+        const batch = db.batch();
+        batch.delete(userRef().collection('purchases').doc(id));
+        if (p.expenseId) batch.delete(userRef().collection('expenses').doc(p.expenseId));
+        if (p.itemType === 'filament') {
+          const f = localFilaments.find(x => x.id === p.itemId);
+          if (f) batch.update(userRef().collection('filaments').doc(f.id), p.arrived ? { stock: Math.max(0, num(f.stock) - num(p.qty)) } : { incoming: Math.max(0, num(f.incoming) - num(p.qty)) });
+        } else {
+          const m = allMaterials.find(x => x.id === p.itemId);
+          if (m) {
+            const q = Math.max(0, matQty(m) - (p.arrived ? num(p.qty) : 0)), i = Math.max(0, matIncQty(m) - (p.arrived ? 0 : num(p.qty))), u = matUnit(m);
+            batch.update(userRef().collection('materials').doc(m.id), { qty: q, incomingQty: i, unitPrice: u, value: q * u, incoming: i * u });
+          }
+        }
+        await batch.commit();
+        clearError();
+      } catch (e) { showError(e, 'Erro ao desfazer a compra'); }
     }
 
     async function saveFilStock(id) {
@@ -1962,7 +2233,10 @@ function renderMaterial() {
       const f = localFilaments.find(x => x.id === id);
       if (!f) return;
       try {
-        await userRef().collection('filaments').doc(id).update({ stock: num(f.stock) + num(f.incoming), incoming: 0 });
+        const batch = db.batch();
+        batch.update(userRef().collection('filaments').doc(id), { stock: num(f.stock) + num(f.incoming), incoming: 0 });
+        allPurchases.filter(p => p.itemId === id && !p.arrived).forEach(p => batch.update(userRef().collection('purchases').doc(p.id), { arrived: true }));
+        await batch.commit();
         clearError();
       } catch (e) { showError(e, 'Erro ao registrar a chegada'); }
     }
@@ -2310,6 +2584,12 @@ function renderMaterial() {
       }).join('');
     }
 
+    const openClients = new Set();
+    const openDone = new Set();
+    function toggleClientOpen(id, open) { if (open) openClients.add(id); else openClients.delete(id); }
+    function toggleDoneOpen(id, open) { if (open) openDone.add(id); else openDone.delete(id); }
+    function toggleAllClients(open) { allClients.forEach(c => { if (open) openClients.add(c.id); else openClients.delete(c.id); }); renderClients(); }
+
     function renderClients() {
       renderQueue();
       renderWaiting();
@@ -2327,18 +2607,13 @@ function renderMaterial() {
 
       const box = $('clients-list');
       if (!allClients.length) { box.innerHTML = '<p class="text-xs text-slate-500">Nenhum cliente cadastrado ainda.</p>'; return; }
-      box.innerHTML = allClients.map(c => {
-        const allOs = allOrders.filter(o => o.clientId === c.id);
-        const os = allOs.filter(o => stOf(o) !== 'orcamento');
-        const qs = allOs.filter(o => stOf(o) === 'orcamento');
-        let sold = 0, prod = 0;
-        os.forEach(o => { const v = num(o.qty) * num(o.unitPrice); if (paidOf(o)) sold += v; else prod += v; });
-        const rows = os.map(o => {
-          const pr = allProjects.find(x => x.id === o.projectId);
-          const lucro = pr ? num(o.qty) * (num(o.unitPrice) * (1 - num(pr.tax) / 100) - num(pr.totalCost)) : null;
-          const thumb = (pr && (pr.image || '').startsWith('data:image/')) ? `<img src="${pr.image}" alt="" class="order-first w-12 h-12 object-cover rounded-lg border border-slate-700">` : '';
-          const opt = (v, t) => `<option value="${v}" ${stOf(o) === v ? 'selected' : ''}>${t}</option>`;
-          return `
+
+      const orderRow = (o) => {
+        const pr = allProjects.find(x => x.id === o.projectId);
+        const lucro = pr ? num(o.qty) * (num(o.unitPrice) * (1 - num(pr.tax) / 100) - num(pr.totalCost)) : null;
+        const thumb = (pr && (pr.image || '').startsWith('data:image/')) ? `<img src="${pr.image}" alt="" class="order-first w-12 h-12 object-cover rounded-lg border border-slate-700">` : '';
+        const opt = (v, t) => `<option value="${v}" ${stOf(o) === v ? 'selected' : ''}>${t}</option>`;
+        return `
           <div class="flex flex-wrap items-center gap-3 bg-slate-800/60 p-2.5 rounded-lg text-xs">
             ${thumb}
             <div>
@@ -2356,45 +2631,85 @@ function renderMaterial() {
               <button onclick="deleteDoc('orders', '${esc(o.id)}')" class="text-red-400 hover:text-red-300 p-1"><i class="fa-solid fa-trash"></i></button>
             </div>
           </div>`;
-        }).join('') || '<p class="text-xs text-slate-500">Nenhum pedido ainda.</p>';
-        const wa = waLink(c.phone);
-        return `
-        <div class="bg-slate-900 p-4 rounded-xl border border-slate-700 space-y-3">
-          <div class="flex justify-between items-start gap-2">
-            <div>
-              <h4 class="font-bold text-cyan-400 text-sm">${esc(c.name)}</h4>
-              ${c.phone ? `<a href="${wa}" target="_blank" rel="noopener" class="text-xs text-emerald-400 hover:underline"><i class="fa-brands fa-whatsapp"></i> ${esc(c.phone)}</a>` : ''}
+      };
+
+      const quotesHtml = (qs) => {
+        const groups = {};
+        qs.forEach(o => { const k = o.quoteId || o.id; (groups[k] = groups[k] || []).push(o); });
+        return Object.keys(groups).map(k => {
+          const items = groups[k].sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+          const tot = items.reduce((a, o) => a + num(o.qty) * num(o.unitPrice), 0);
+          return `<div class="border border-blue-500/40 bg-blue-500/5 rounded-xl p-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2"><p class="text-xs font-bold text-blue-300"><i class="fa-solid fa-file-invoice-dollar"></i> Orçamento pendente · ${esc(items[0].date)}</p><p class="text-sm font-bold text-emerald-400">Total: ${money(tot)}</p></div>
+            ${items.map(o => {
+              const pr = allProjects.find(x => x.id === o.projectId);
+              const th = (pr && (pr.image || '').startsWith('data:image/')) ? `<img src="${pr.image}" alt="" class="w-10 h-10 object-cover rounded-lg border border-slate-700 shrink-0">` : '';
+              return `<div class="flex items-center gap-2 text-xs">${th}<div class="flex-1 min-w-0"><b class="text-cyan-400">${esc(o.projectName)}</b> · ${num(o.qty)} un. x ${money(o.unitPrice)} = <b>${money(num(o.qty) * num(o.unitPrice))}</b>${o.color ? `<br><span class="text-violet-300">Cor: ${esc(o.color)}</span>` : ''}${o.notes ? `<br><span class="text-amber-300 whitespace-pre-line">${esc(o.notes)}</span>` : ''}</div>
+                <button onclick="editOrder('${esc(o.id)}')" class="text-amber-400 hover:text-amber-300 p-1" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                <button onclick="deleteDoc('orders', '${esc(o.id)}')" class="text-red-400 hover:text-red-300 p-1" title="Excluir"><i class="fa-solid fa-trash"></i></button></div>`;
+            }).join('')}
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button onclick="approveQuote('${esc(k)}')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 px-3 rounded-lg text-xs">Cliente aprovou: enviar para produção</button>
+              <button onclick="sendQuoteFromClient('${esc(k)}')" class="bg-green-600 hover:bg-green-500 text-white font-bold py-2 px-3 rounded-lg text-xs"><i class="fa-brands fa-whatsapp"></i> WhatsApp com fotos</button>
+              <button onclick="copyClientQuote('${esc(k)}')" class="bg-slate-700 hover:bg-slate-600 text-white py-2 px-3 rounded-lg text-xs">Copiar só o texto</button>
+              <button onclick="rejectQuote('${esc(k)}')" class="text-red-400 hover:text-red-300 text-xs underline">Cliente recusou</button>
             </div>
-            <button onclick="deleteClient('${esc(c.id)}')" class="text-red-400 hover:text-red-300 text-xs"><i class="fa-solid fa-trash"></i> Excluir cliente</button>
+          </div>`;
+        }).join('');
+      };
+
+      const cards = allClients.map(c => {
+        const allOs = allOrders.filter(o => o.clientId === c.id);
+        const os = allOs.filter(o => stOf(o) !== 'orcamento');
+        const qs = allOs.filter(o => stOf(o) === 'orcamento');
+        const isDone = (o) => stOf(o) === 'entregue' && paidOf(o);
+        const active = os.filter(o => !isDone(o));
+        const done = os.filter(isDone);
+        let sold = 0, prod = 0;
+        os.forEach(o => { const v = num(o.qty) * num(o.unitPrice); if (paidOf(o)) sold += v; else prod += v; });
+        const nQuotes = new Set(qs.map(o => o.quoteId || o.id)).size;
+        const nProd = os.filter(o => stOf(o) === 'producao').length;
+        const nWait = os.filter(o => stOf(o) === 'impresso' || (stOf(o) === 'entregue' && !paidOf(o))).length;
+        const chip = (cls, t) => `<span class="px-2 py-0.5 rounded-full ${cls}">${t}</span>`;
+        const chips = [
+          nQuotes ? chip('bg-blue-500/15 text-blue-300', `Orçamento pendente: ${nQuotes}`) : '',
+          nProd ? chip('bg-amber-500/15 text-amber-300', `Em produção: ${nProd}`) : '',
+          nWait ? chip('bg-cyan-500/15 text-cyan-300', `Aguardando entrega/pagamento: ${nWait}`) : '',
+          prod > 0 ? chip('bg-rose-500/15 text-rose-300', `Falta pagar: ${money(prod)}`) : '',
+          done.length ? chip('bg-slate-700 text-slate-300', `Concluídos: ${done.length}`) : ''
+        ].filter(Boolean).join('') || '<span class="text-slate-500">Sem pedidos</span>';
+        const wa = waLink(c.phone);
+        const doneHtml = done.length ? `
+          <details class="bg-slate-800/40 rounded-lg border border-slate-700" ${openDone.has(c.id) ? 'open' : ''} ontoggle="toggleDoneOpen('${esc(c.id)}', this.open)">
+            <summary class="flex items-center gap-2 p-2.5 cursor-pointer list-none [&::-webkit-details-marker]:hidden text-xs text-slate-300">
+              <i class="fa-solid fa-circle-check text-emerald-400"></i>
+              <span class="flex-1">Concluídos (entregues e pagos): <b>${done.length}</b> · ${money(done.reduce((a, o) => a + num(o.qty) * num(o.unitPrice), 0))}</span>
+              <i class="fa-solid fa-chevron-down text-slate-500"></i>
+            </summary>
+            <div class="p-2.5 pt-0 space-y-2">${done.map(orderRow).join('')}</div>
+          </details>` : '';
+        return `
+        <details class="bg-slate-900 rounded-xl border border-slate-700" ${openClients.has(c.id) ? 'open' : ''} ontoggle="toggleClientOpen('${esc(c.id)}', this.open)">
+          <summary class="flex items-center gap-3 p-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+            <div class="flex-1 min-w-0">
+              <h4 class="font-bold text-cyan-400 text-sm break-words"><i class="fa-solid fa-user text-slate-500"></i> ${esc(c.name)}</h4>
+              <div class="flex flex-wrap gap-1.5 mt-1.5 text-[11px]">${chips}</div>
+            </div>
+            <i class="fa-solid fa-chevron-down text-slate-500 text-xs"></i>
+          </summary>
+          <div class="px-4 pb-4 space-y-3">
+            <div class="flex justify-between items-start gap-2">
+              <div>${c.phone ? `<a href="${wa}" target="_blank" rel="noopener" class="text-xs text-emerald-400 hover:underline"><i class="fa-brands fa-whatsapp"></i> ${esc(c.phone)}</a>` : '<span class="text-xs text-slate-500">Sem telefone</span>'}</div>
+              <button onclick="deleteClient('${esc(c.id)}')" class="text-red-400 hover:text-red-300 text-xs"><i class="fa-solid fa-trash"></i> Excluir cliente</button>
+            </div>
+            <p class="text-xs text-slate-400">Total em pedidos: <b class="text-white">${money(sold + prod)}</b> · Já pagou: <b class="text-emerald-400">${money(sold)}</b> · Falta pagar: <b class="text-amber-400">${money(prod)}</b> · Falta entregar: <b class="text-blue-300">${os.filter(o => stOf(o) !== 'entregue').length}</b>${qs.length ? ` · Orçamentos pendentes: <b class="text-blue-300">${money(qs.reduce((a, o) => a + num(o.qty) * num(o.unitPrice), 0))}</b>` : ''}</p>
+            ${quotesHtml(qs)}
+            <div class="space-y-2">${active.map(orderRow).join('') || (done.length || qs.length ? '' : '<p class="text-xs text-slate-500">Nenhum pedido ainda.</p>')}</div>
+            ${doneHtml}
           </div>
-          <p class="text-xs text-slate-400">Total em pedidos: <b class="text-white">${money(sold + prod)}</b> · Já pagou: <b class="text-emerald-400">${money(sold)}</b> · Falta pagar: <b class="text-amber-400">${money(prod)}</b> · Falta entregar: <b class="text-blue-300">${os.filter(o => stOf(o) !== 'entregue').length}</b>${qs.length ? ` · Orçamentos pendentes: <b class="text-blue-300">${money(qs.reduce((a, o) => a + num(o.qty) * num(o.unitPrice), 0))}</b>` : ''}</p>
-          ${(() => {
-            const groups = {};
-            qs.forEach(o => { const k = o.quoteId || o.id; (groups[k] = groups[k] || []).push(o); });
-            return Object.keys(groups).map(k => {
-              const items = groups[k].sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
-              const tot = items.reduce((a, o) => a + num(o.qty) * num(o.unitPrice), 0);
-              return `<div class="border border-blue-500/40 bg-blue-500/5 rounded-xl p-3 space-y-2">
-                <div class="flex flex-wrap items-center justify-between gap-2"><p class="text-xs font-bold text-blue-300"><i class="fa-solid fa-file-invoice-dollar"></i> Orçamento pendente · ${esc(items[0].date)}</p><p class="text-sm font-bold text-emerald-400">Total: ${money(tot)}</p></div>
-                ${items.map(o => {
-                  const pr = allProjects.find(x => x.id === o.projectId);
-                  const th = (pr && (pr.image || '').startsWith('data:image/')) ? `<img src="${pr.image}" alt="" class="w-10 h-10 object-cover rounded-lg border border-slate-700 shrink-0">` : '';
-                  return `<div class="flex items-center gap-2 text-xs">${th}<div class="flex-1 min-w-0"><b class="text-cyan-400">${esc(o.projectName)}</b> · ${num(o.qty)} un. x ${money(o.unitPrice)} = <b>${money(num(o.qty) * num(o.unitPrice))}</b>${o.color ? `<br><span class="text-violet-300">Cor: ${esc(o.color)}</span>` : ''}${o.notes ? `<br><span class="text-amber-300 whitespace-pre-line">${esc(o.notes)}</span>` : ''}</div>
-                    <button onclick="editOrder('${esc(o.id)}')" class="text-amber-400 hover:text-amber-300 p-1" title="Editar"><i class="fa-solid fa-pen"></i></button>
-                    <button onclick="deleteDoc('orders', '${esc(o.id)}')" class="text-red-400 hover:text-red-300 p-1" title="Excluir"><i class="fa-solid fa-trash"></i></button></div>`;
-                }).join('')}
-                <div class="flex flex-wrap items-center gap-2 pt-1">
-                  <button onclick="approveQuote('${esc(k)}')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 px-3 rounded-lg text-xs">Cliente aprovou: enviar para produção</button>
-                  <button onclick="sendQuoteFromClient('${esc(k)}')" class="bg-green-600 hover:bg-green-500 text-white font-bold py-2 px-3 rounded-lg text-xs"><i class="fa-brands fa-whatsapp"></i> WhatsApp com fotos</button>
-                  <button onclick="copyClientQuote('${esc(k)}')" class="bg-slate-700 hover:bg-slate-600 text-white py-2 px-3 rounded-lg text-xs">Copiar só o texto</button>
-                  <button onclick="rejectQuote('${esc(k)}')" class="text-red-400 hover:text-red-300 text-xs underline">Cliente recusou</button>
-                </div>
-              </div>`;
-            }).join('');
-          })()}
-          <div class="space-y-2">${rows}</div>
-        </div>`;
+        </details>`;
       }).join('');
+      box.innerHTML = `<div class="flex gap-4 text-xs"><button onclick="toggleAllClients(true)" class="text-cyan-400 hover:text-cyan-300 font-bold">Abrir todos</button><button onclick="toggleAllClients(false)" class="text-slate-400 hover:text-slate-200 font-bold">Fechar todos</button></div>` + cards;
     }
 
     let currentImage = '';
