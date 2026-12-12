@@ -79,12 +79,13 @@
     <!-- PAINEL -->
     <div id="app-dashboard" class="hidden space-y-6">
 
-      <nav class="grid grid-cols-3 md:grid-cols-5 gap-2">
+      <nav class="grid grid-cols-3 md:grid-cols-6 gap-2">
         <button id="tab-btn-calc" onclick="switchTab('calc')" class="tab-btn flex flex-col items-center justify-center gap-1 py-3 px-2 rounded-xl border border-cyan-400 bg-cyan-500/10 text-cyan-300 hover:border-cyan-500 transition-colors"><i class="fa-solid fa-calculator text-lg"></i><span class="text-[11px] font-semibold leading-tight text-center">Calculadora</span></button>
         <button id="tab-btn-filaments" onclick="switchTab('filaments')" class="tab-btn flex flex-col items-center justify-center gap-1 py-3 px-2 rounded-xl border border-slate-700 bg-slate-800 text-slate-300 hover:border-cyan-500 transition-colors"><i class="fa-solid fa-fill-drip text-lg"></i><span class="text-[11px] font-semibold leading-tight text-center">Filamentos</span></button>
         <button id="tab-btn-printers" onclick="switchTab('printers')" class="tab-btn flex flex-col items-center justify-center gap-1 py-3 px-2 rounded-xl border border-slate-700 bg-slate-800 text-slate-300 hover:border-cyan-500 transition-colors"><i class="fa-solid fa-print text-lg"></i><span class="text-[11px] font-semibold leading-tight text-center">Impressoras</span></button>
         <button id="tab-btn-projects" onclick="switchTab('projects')" class="tab-btn flex flex-col items-center justify-center gap-1 py-3 px-2 rounded-xl border border-slate-700 bg-slate-800 text-slate-300 hover:border-cyan-500 transition-colors"><i class="fa-solid fa-folder-open text-lg"></i><span class="text-[11px] font-semibold leading-tight text-center">Meus Projetos</span></button>
         <button id="tab-btn-stock" onclick="switchTab('stock')" class="tab-btn flex flex-col items-center justify-center gap-1 py-3 px-2 rounded-xl border border-slate-700 bg-slate-800 text-slate-300 hover:border-cyan-500 transition-colors"><i class="fa-solid fa-boxes-stacked text-lg"></i><span class="text-[11px] font-semibold leading-tight text-center">Estoque</span></button>
+        <button id="tab-btn-orders" onclick="switchTab('orders')" class="tab-btn flex flex-col items-center justify-center gap-1 py-3 px-2 rounded-xl border border-slate-700 bg-slate-800 text-slate-300 hover:border-cyan-500 transition-colors"><i class="fa-solid fa-clipboard-list text-lg"></i><span class="text-[11px] font-semibold leading-tight text-center">Pedidos</span></button>
         <button id="tab-btn-clients" onclick="switchTab('clients')" class="tab-btn flex flex-col items-center justify-center gap-1 py-3 px-2 rounded-xl border border-slate-700 bg-slate-800 text-slate-300 hover:border-cyan-500 transition-colors"><i class="fa-solid fa-users text-lg"></i><span class="text-[11px] font-semibold leading-tight text-center">Clientes</span></button>
         <button id="tab-btn-wholesale" onclick="switchTab('wholesale')" class="tab-btn flex flex-col items-center justify-center gap-1 py-3 px-2 rounded-xl border border-slate-700 bg-slate-800 text-slate-300 hover:border-cyan-500 transition-colors"><i class="fa-solid fa-store text-lg"></i><span class="text-[11px] font-semibold leading-tight text-center">Atacado / Lojas</span></button>
         <button id="tab-btn-materials" onclick="switchTab('materials')" class="tab-btn flex flex-col items-center justify-center gap-1 py-3 px-2 rounded-xl border border-slate-700 bg-slate-800 text-slate-300 hover:border-cyan-500 transition-colors"><i class="fa-solid fa-boxes-packing text-lg"></i><span class="text-[11px] font-semibold leading-tight text-center">Materiais</span></button>
@@ -342,16 +343,8 @@
         </div>
       </div>
 
-      <!-- CLIENTES E ENCOMENDAS -->
-      <div id="tab-clients" class="tab-content hidden space-y-6">
-        <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 space-y-4">
-          <h3 class="font-bold text-white text-base"><i class="fa-solid fa-user-plus text-cyan-400"></i> Cadastrar Cliente</h3>
-          <form id="form-add-client" class="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <input type="text" id="cli-name" placeholder="Nome do cliente" required class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white">
-            <input type="text" id="cli-phone" placeholder="WhatsApp / telefone (opcional)" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white">
-            <button type="submit" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold py-3 rounded-xl text-sm transition-colors">Salvar Cliente</button>
-          </form>
-        </div>
+      <!-- PEDIDOS -->
+      <div id="tab-orders" class="tab-content hidden space-y-6">
         <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 space-y-4">
           <h3 class="font-bold text-white text-base"><i class="fa-solid fa-bag-shopping text-cyan-400"></i> Novo Pedido de Encomenda</h3>
           <div id="ord-edit-banner" class="hidden p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl text-xs text-amber-300 flex justify-between items-center gap-2"><span>Editando um pedido. Altere o que precisar e clique em Atualizar Pedido.</span><button type="button" onclick="cancelOrderEdit()" class="underline whitespace-nowrap">Cancelar edição</button></div>
@@ -375,6 +368,18 @@
           <p id="ord-hint" class="text-xs text-slate-400"></p>
         </div>
         <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 space-y-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="text-sm font-bold text-white"><i class="fa-solid fa-filter text-cyan-400"></i> Ver os pedidos de:</label>
+            <select id="ord-filter-client" onchange="renderClients()" class="flex-1 min-w-[200px] w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white"></select>
+          </div>
+          <p class="text-xs text-slate-400">O filtro vale para as listas abaixo: orçamentos, fila de produção, impressos e concluídos.</p>
+        </div>
+        <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 space-y-4">
+          <h3 class="font-bold text-white text-base"><i class="fa-solid fa-file-invoice-dollar text-blue-300"></i> Orçamentos pendentes</h3>
+          <p class="text-xs text-slate-400">Orçamentos que o cliente ainda não confirmou. Quando ele aprovar, clique em "Cliente aprovou" e eles vão para a fila de produção.</p>
+          <div id="quotes-list" class="space-y-3"></div>
+        </div>
+        <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 space-y-4">
           <h3 class="font-bold text-white text-base"><i class="fa-solid fa-list-ol text-amber-400"></i> Fila de Produção</h3>
           <p class="text-xs text-slate-400">Pedidos que ainda faltam imprimir, na ordem em que foram feitos: quem pediu primeiro está no topo. Ao terminar de imprimir, clique em Impresso: o pedido vai para a lista de aguardando entrega e pagamento.</p>
           <div id="queue-list" class="space-y-2"></div>
@@ -383,6 +388,10 @@
           <h3 class="font-bold text-white text-base"><i class="fa-solid fa-box text-blue-400"></i> Impressos: aguardando entrega e pagamento</h3>
           <p class="text-xs text-slate-400">Peças já impressas. Marque quando entregar e quando o cliente pagar (pode ser em qualquer ordem). Quando as duas coisas estiverem marcadas, o pedido sai daqui e conta como venda concluída.</p>
           <div id="waiting-list" class="space-y-2"></div>
+        </div>
+        <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 space-y-4">
+          <h3 class="font-bold text-white text-base"><i class="fa-solid fa-circle-check text-emerald-400"></i> Concluídos</h3>
+          <div id="done-box"></div>
         </div>
         <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 space-y-4">
           <h3 class="font-bold text-white text-base"><i class="fa-solid fa-file-pdf text-cyan-400"></i> Relatório em PDF</h3>
@@ -397,6 +406,18 @@
             <select id="rep-client" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white"></select>
             <button id="rep-btn" type="button" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold py-3 rounded-xl text-sm transition-colors"><i class="fa-solid fa-download"></i> Gerar PDF</button>
           </div>
+        </div>
+      </div>
+
+      <!-- CLIENTES -->
+      <div id="tab-clients" class="tab-content hidden space-y-6">
+        <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 space-y-4">
+          <h3 class="font-bold text-white text-base"><i class="fa-solid fa-user-plus text-cyan-400"></i> Cadastrar Cliente</h3>
+          <form id="form-add-client" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <input type="text" id="cli-name" placeholder="Nome do cliente" required class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white">
+            <input type="text" id="cli-phone" placeholder="WhatsApp / telefone (opcional)" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white">
+            <button type="submit" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold py-3 rounded-xl text-sm transition-colors">Salvar Cliente</button>
+          </form>
         </div>
         <div id="clients-list" class="space-y-3"><p class="text-xs text-slate-500">Nenhum cliente cadastrado ainda.</p></div>
       </div>
@@ -2525,7 +2546,7 @@
     }
 
     function renderWaiting() {
-      const list = allOrders.filter(o => stOf(o) === 'impresso' || (stOf(o) === 'entregue' && !paidOf(o)))
+      const list = allOrders.filter(o => (stOf(o) === 'impresso' || (stOf(o) === 'entregue' && !paidOf(o))) && (!ordFilter() || o.clientId === ordFilter()))
         .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
       const box = $('waiting-list');
       if (!list.length) { box.innerHTML = '<p class="text-xs text-slate-500">Nada aguardando entrega ou pagamento.</p>'; return; }
@@ -2551,16 +2572,18 @@
             ${delivered ? '' : `<button onclick="setOrderStatus('${esc(o.id)}', 'entregue')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 px-3 rounded-lg text-xs">Marcar entregue</button>`}
             ${paid ? '' : `<button onclick="setOrderPaid('${esc(o.id)}', true)" class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-2 px-3 rounded-lg text-xs">Marcar pago</button>`}
             <button onclick="setOrderStatus('${esc(o.id)}', 'producao')" class="text-[11px] text-slate-400 hover:text-slate-200 underline">Voltar para a fila</button>
+            <div class="flex justify-center gap-3 text-[11px]"><button onclick="editOrder('${esc(o.id)}')" class="text-amber-400 hover:text-amber-300">Editar</button><button onclick="deleteOrder('${esc(o.id)}')" class="text-red-400 hover:text-red-300">Excluir</button></div>
           </div>
         </div>`;
       }).join('');
     }
 
     function renderQueue() {
-      const list = queueOrders();
+      const cf = ordFilter();
+      const list = queueOrders().map((o, i) => ({ o, i })).filter(x => !cf || x.o.clientId === cf);
       const box = $('queue-list');
       if (!list.length) { box.innerHTML = '<p class="text-xs text-slate-500">Nenhum pedido em produção.</p>'; return; }
-      box.innerHTML = list.map((o, i) => {
+      box.innerHTML = list.map(({ o, i }) => {
         const pr = allProjects.find(x => x.id === o.projectId);
         const cl = allClients.find(c => c.id === o.clientId);
         const thumb = (pr && (pr.image || '').startsWith('data:image/'))
@@ -2579,7 +2602,7 @@
             ${o.notes ? `<p class="text-xs text-amber-300 whitespace-pre-line"><i class="fa-solid fa-note-sticky"></i> ${esc(o.notes)}</p>` : ''}
             <p class="text-[11px] text-slate-500 mt-1">Pedido em ${esc(o.date)}${cl && cl.phone ? ` · ${esc(cl.phone)}` : ''}</p>
           </div>
-          <button onclick="setOrderStatus('${esc(o.id)}', 'impresso')" class="shrink-0 bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 px-3 rounded-lg text-xs">Impresso</button>
+          <div class="flex flex-col gap-2 shrink-0 items-stretch"><button onclick="setOrderStatus('${esc(o.id)}', 'impresso')" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 px-3 rounded-lg text-xs">Impresso</button><div class="flex justify-center gap-3 text-[11px]"><button onclick="editOrder('${esc(o.id)}')" class="text-amber-400 hover:text-amber-300">Editar</button><button onclick="deleteOrder('${esc(o.id)}')" class="text-red-400 hover:text-red-300">Excluir</button></div></div>
         </div>`;
       }).join('');
     }
@@ -2589,82 +2612,90 @@
     function toggleClientOpen(id, open) { if (open) openClients.add(id); else openClients.delete(id); }
     function toggleDoneOpen(id, open) { if (open) openDone.add(id); else openDone.delete(id); }
     function toggleAllClients(open) { allClients.forEach(c => { if (open) openClients.add(c.id); else openClients.delete(c.id); }); renderClients(); }
+    const ordFilter = () => ($('ord-filter-client') ? $('ord-filter-client').value : '');
+    function deleteOrder(id) { if (confirm('Excluir este pedido?')) deleteDoc('orders', id); }
+    function openClientOrders(id) { $('ord-filter-client').value = id; switchTab('orders'); renderClients(); }
+    function newOrderForClient(id) { switchTab('orders'); $('ord-client').value = id; $('form-add-order').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
 
-    function renderClients() {
-      renderQueue();
-      renderWaiting();
+    function orderRow(o, qp) {
+      const pr = allProjects.find(x => x.id === o.projectId);
+      const lucro = pr ? num(o.qty) * (num(o.unitPrice) * (1 - num(pr.tax) / 100) - num(pr.totalCost)) : null;
+      const thumb = (pr && (pr.image || '').startsWith('data:image/')) ? `<img src="${pr.image}" alt="" class="order-first w-12 h-12 object-cover rounded-lg border border-slate-700">` : '';
+      const opt = (v, t) => `<option value="${v}" ${stOf(o) === v ? 'selected' : ''}>${t}</option>`;
+      return `
+        <div class="flex flex-wrap items-center gap-3 bg-slate-800/60 p-2.5 rounded-lg text-xs">
+          ${thumb}
+          <div>
+            <b class="text-white">${esc(o.clientName)}</b> · <span class="font-bold text-cyan-400">${esc(o.projectName)}</span><br>
+            <span class="text-slate-300">${num(o.qty)} un. × ${money(o.unitPrice)} = <b>${money(num(o.qty) * num(o.unitPrice))}</b></span>
+            ${lucro === null ? '' : ` · <span class="${lucro < 0 ? 'text-red-400' : 'text-emerald-400'}">lucro ${money(lucro)}</span>`}
+            <span class="text-slate-500">· ${esc(o.date)}</span>${qp && qp[o.id] ? ` <span class="text-cyan-300 font-bold">· fila nº ${qp[o.id]}</span>` : ''}
+            ${o.color ? `<div class="text-violet-300 mt-1"><i class="fa-solid fa-palette"></i> Cor: ${esc(o.color)}</div>` : ''}
+            ${o.notes ? `<div class="text-amber-300 whitespace-pre-line mt-1"><i class="fa-solid fa-note-sticky"></i> ${esc(o.notes)}</div>` : ''}
+          </div>
+          <div class="flex items-center gap-2 ml-auto">
+            <select onchange="setOrderStatus('${esc(o.id)}', this.value)" class="bg-slate-800 border border-slate-600 rounded-lg text-xs p-1.5 text-white">${opt('producao', 'Em produção')}${opt('impresso', 'Impresso (aguardando)')}${opt('entregue', 'Entregue')}</select>
+            <label class="flex items-center gap-1 text-[11px] text-slate-300 cursor-pointer"><input type="checkbox" ${paidOf(o) ? 'checked' : ''} onchange="setOrderPaid('${esc(o.id)}', this.checked)"> Pago</label>
+            <button onclick="editOrder('${esc(o.id)}')" class="text-amber-400 hover:text-amber-300 p-1" title="Editar pedido"><i class="fa-solid fa-pen"></i></button>
+            <button onclick="deleteOrder('${esc(o.id)}')" class="text-red-400 hover:text-red-300 p-1" title="Excluir"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>`;
+    }
+
+    function quotesHtml(qs) {
+      const groups = {};
+      qs.forEach(o => { const k = o.quoteId || o.id; (groups[k] = groups[k] || []).push(o); });
+      return Object.keys(groups).map(k => {
+        const items = groups[k].sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+        const tot = items.reduce((a, o) => a + num(o.qty) * num(o.unitPrice), 0);
+        return `<div class="border border-blue-500/40 bg-blue-500/5 rounded-xl p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2"><p class="text-xs font-bold text-blue-300"><i class="fa-solid fa-file-invoice-dollar"></i> Orçamento de <span class="text-white">${esc(items[0].clientName)}</span> · ${esc(items[0].date)}</p><p class="text-sm font-bold text-emerald-400">Total: ${money(tot)}</p></div>
+          ${items.map(o => {
+            const pr = allProjects.find(x => x.id === o.projectId);
+            const th = (pr && (pr.image || '').startsWith('data:image/')) ? `<img src="${pr.image}" alt="" class="w-10 h-10 object-cover rounded-lg border border-slate-700 shrink-0">` : '';
+            return `<div class="flex items-center gap-2 text-xs">${th}<div class="flex-1 min-w-0"><b class="text-cyan-400">${esc(o.projectName)}</b> · ${num(o.qty)} un. x ${money(o.unitPrice)} = <b>${money(num(o.qty) * num(o.unitPrice))}</b>${o.color ? `<br><span class="text-violet-300">Cor: ${esc(o.color)}</span>` : ''}${o.notes ? `<br><span class="text-amber-300 whitespace-pre-line">${esc(o.notes)}</span>` : ''}</div>
+              <button onclick="editOrder('${esc(o.id)}')" class="text-amber-400 hover:text-amber-300 p-1" title="Editar"><i class="fa-solid fa-pen"></i></button>
+              <button onclick="deleteOrder('${esc(o.id)}')" class="text-red-400 hover:text-red-300 p-1" title="Excluir"><i class="fa-solid fa-trash"></i></button></div>`;
+          }).join('')}
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button onclick="approveQuote('${esc(k)}')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 px-3 rounded-lg text-xs">Cliente aprovou: enviar para produção</button>
+            <button onclick="sendQuoteFromClient('${esc(k)}')" class="bg-green-600 hover:bg-green-500 text-white font-bold py-2 px-3 rounded-lg text-xs"><i class="fa-brands fa-whatsapp"></i> WhatsApp com fotos</button>
+            <button onclick="copyClientQuote('${esc(k)}')" class="bg-slate-700 hover:bg-slate-600 text-white py-2 px-3 rounded-lg text-xs">Copiar só o texto</button>
+            <button onclick="rejectQuote('${esc(k)}')" class="text-red-400 hover:text-red-300 text-xs underline">Cliente recusou</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    // Aba Pedidos: orçamentos pendentes e concluídos (a fila e os impressos têm funções próprias)
+    function renderOrdersLists() {
+      const cf = ordFilter();
+      const mine = (o) => !cf || o.clientId === cf;
       const qp = {};
       queueOrders().forEach((o, i) => { qp[o.id] = i + 1; });
-      fillColorList();
-      const cs = $('ord-client');
-      const cv = cs.value;
-      cs.innerHTML = '<option value="">Selecione o cliente</option>' + allClients.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
-      cs.value = cv;
-      const rc = $('rep-client'), rv = rc.value;
-      rc.innerHTML = '<option value="">Todos os clientes</option>' + allClients.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
-      rc.value = rv;
-      renderOrderPicker();
+      const qs = allOrders.filter(o => stOf(o) === 'orcamento' && mine(o));
+      $('quotes-list').innerHTML = qs.length ? quotesHtml(qs) : '<p class="text-xs text-slate-500">Nenhum orçamento pendente.</p>';
+      const done = allOrders.filter(o => stOf(o) === 'entregue' && paidOf(o) && mine(o)).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+      $('done-box').innerHTML = done.length ? `
+        <details class="bg-slate-900 rounded-xl border border-slate-700" ${openDone.has('__all') ? 'open' : ''} ontoggle="toggleDoneOpen('__all', this.open)">
+          <summary class="flex items-center gap-2 p-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden text-sm text-slate-300">
+            <i class="fa-solid fa-circle-check text-emerald-400"></i>
+            <span class="flex-1">Entregues e pagos: <b>${done.length}</b> pedido(s) · ${money(done.reduce((a, o) => a + num(o.qty) * num(o.unitPrice), 0))}. Clique para ver.</span>
+            <i class="fa-solid fa-chevron-down text-slate-500"></i>
+          </summary>
+          <div class="p-3 pt-0 space-y-2">${done.map(o => orderRow(o, qp)).join('')}</div>
+        </details>` : '<p class="text-xs text-slate-500">Nenhum pedido concluído ainda.</p>';
+    }
 
+    // Aba Clientes: só o cadastro e o resumo de cada cliente
+    function renderClientCards() {
       const box = $('clients-list');
       if (!allClients.length) { box.innerHTML = '<p class="text-xs text-slate-500">Nenhum cliente cadastrado ainda.</p>'; return; }
-
-      const orderRow = (o) => {
-        const pr = allProjects.find(x => x.id === o.projectId);
-        const lucro = pr ? num(o.qty) * (num(o.unitPrice) * (1 - num(pr.tax) / 100) - num(pr.totalCost)) : null;
-        const thumb = (pr && (pr.image || '').startsWith('data:image/')) ? `<img src="${pr.image}" alt="" class="order-first w-12 h-12 object-cover rounded-lg border border-slate-700">` : '';
-        const opt = (v, t) => `<option value="${v}" ${stOf(o) === v ? 'selected' : ''}>${t}</option>`;
-        return `
-          <div class="flex flex-wrap items-center gap-3 bg-slate-800/60 p-2.5 rounded-lg text-xs">
-            ${thumb}
-            <div>
-              <span class="font-bold text-cyan-400">${esc(o.projectName)}</span><br>
-              <span class="text-slate-300">${num(o.qty)} un. × ${money(o.unitPrice)} = <b>${money(num(o.qty) * num(o.unitPrice))}</b></span>
-              ${lucro === null ? '' : ` · <span class="${lucro < 0 ? 'text-red-400' : 'text-emerald-400'}">lucro ${money(lucro)}</span>`}
-              <span class="text-slate-500">· ${esc(o.date)}</span>${qp[o.id] ? ` <span class="text-cyan-300 font-bold">· fila nº ${qp[o.id]}</span>` : ''}
-              ${o.color ? `<div class="text-violet-300 mt-1"><i class="fa-solid fa-palette"></i> Cor: ${esc(o.color)}</div>` : ''}
-              ${o.notes ? `<div class="text-amber-300 whitespace-pre-line mt-1"><i class="fa-solid fa-note-sticky"></i> ${esc(o.notes)}</div>` : ''}
-            </div>
-            <div class="flex items-center gap-2 ml-auto">
-              <select onchange="setOrderStatus('${esc(o.id)}', this.value)" class="bg-slate-800 border border-slate-600 rounded-lg text-xs p-1.5 text-white">${opt('producao', 'Em produção')}${opt('impresso', 'Impresso (aguardando)')}${opt('entregue', 'Entregue')}</select>
-              <label class="flex items-center gap-1 text-[11px] text-slate-300 cursor-pointer"><input type="checkbox" ${paidOf(o) ? 'checked' : ''} onchange="setOrderPaid('${esc(o.id)}', this.checked)"> Pago</label>
-              <button onclick="editOrder('${esc(o.id)}')" class="text-amber-400 hover:text-amber-300 p-1" title="Editar pedido"><i class="fa-solid fa-pen"></i></button>
-              <button onclick="deleteDoc('orders', '${esc(o.id)}')" class="text-red-400 hover:text-red-300 p-1"><i class="fa-solid fa-trash"></i></button>
-            </div>
-          </div>`;
-      };
-
-      const quotesHtml = (qs) => {
-        const groups = {};
-        qs.forEach(o => { const k = o.quoteId || o.id; (groups[k] = groups[k] || []).push(o); });
-        return Object.keys(groups).map(k => {
-          const items = groups[k].sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
-          const tot = items.reduce((a, o) => a + num(o.qty) * num(o.unitPrice), 0);
-          return `<div class="border border-blue-500/40 bg-blue-500/5 rounded-xl p-3 space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-2"><p class="text-xs font-bold text-blue-300"><i class="fa-solid fa-file-invoice-dollar"></i> Orçamento pendente · ${esc(items[0].date)}</p><p class="text-sm font-bold text-emerald-400">Total: ${money(tot)}</p></div>
-            ${items.map(o => {
-              const pr = allProjects.find(x => x.id === o.projectId);
-              const th = (pr && (pr.image || '').startsWith('data:image/')) ? `<img src="${pr.image}" alt="" class="w-10 h-10 object-cover rounded-lg border border-slate-700 shrink-0">` : '';
-              return `<div class="flex items-center gap-2 text-xs">${th}<div class="flex-1 min-w-0"><b class="text-cyan-400">${esc(o.projectName)}</b> · ${num(o.qty)} un. x ${money(o.unitPrice)} = <b>${money(num(o.qty) * num(o.unitPrice))}</b>${o.color ? `<br><span class="text-violet-300">Cor: ${esc(o.color)}</span>` : ''}${o.notes ? `<br><span class="text-amber-300 whitespace-pre-line">${esc(o.notes)}</span>` : ''}</div>
-                <button onclick="editOrder('${esc(o.id)}')" class="text-amber-400 hover:text-amber-300 p-1" title="Editar"><i class="fa-solid fa-pen"></i></button>
-                <button onclick="deleteDoc('orders', '${esc(o.id)}')" class="text-red-400 hover:text-red-300 p-1" title="Excluir"><i class="fa-solid fa-trash"></i></button></div>`;
-            }).join('')}
-            <div class="flex flex-wrap items-center gap-2 pt-1">
-              <button onclick="approveQuote('${esc(k)}')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 px-3 rounded-lg text-xs">Cliente aprovou: enviar para produção</button>
-              <button onclick="sendQuoteFromClient('${esc(k)}')" class="bg-green-600 hover:bg-green-500 text-white font-bold py-2 px-3 rounded-lg text-xs"><i class="fa-brands fa-whatsapp"></i> WhatsApp com fotos</button>
-              <button onclick="copyClientQuote('${esc(k)}')" class="bg-slate-700 hover:bg-slate-600 text-white py-2 px-3 rounded-lg text-xs">Copiar só o texto</button>
-              <button onclick="rejectQuote('${esc(k)}')" class="text-red-400 hover:text-red-300 text-xs underline">Cliente recusou</button>
-            </div>
-          </div>`;
-        }).join('');
-      };
-
       const cards = allClients.map(c => {
         const allOs = allOrders.filter(o => o.clientId === c.id);
         const os = allOs.filter(o => stOf(o) !== 'orcamento');
         const qs = allOs.filter(o => stOf(o) === 'orcamento');
-        const isDone = (o) => stOf(o) === 'entregue' && paidOf(o);
-        const active = os.filter(o => !isDone(o));
-        const done = os.filter(isDone);
+        const done = os.filter(o => stOf(o) === 'entregue' && paidOf(o));
         let sold = 0, prod = 0;
         os.forEach(o => { const v = num(o.qty) * num(o.unitPrice); if (paidOf(o)) sold += v; else prod += v; });
         const nQuotes = new Set(qs.map(o => o.quoteId || o.id)).size;
@@ -2679,15 +2710,6 @@
           done.length ? chip('bg-slate-700 text-slate-300', `Concluídos: ${done.length}`) : ''
         ].filter(Boolean).join('') || '<span class="text-slate-500">Sem pedidos</span>';
         const wa = waLink(c.phone);
-        const doneHtml = done.length ? `
-          <details class="bg-slate-800/40 rounded-lg border border-slate-700" ${openDone.has(c.id) ? 'open' : ''} ontoggle="toggleDoneOpen('${esc(c.id)}', this.open)">
-            <summary class="flex items-center gap-2 p-2.5 cursor-pointer list-none [&::-webkit-details-marker]:hidden text-xs text-slate-300">
-              <i class="fa-solid fa-circle-check text-emerald-400"></i>
-              <span class="flex-1">Concluídos (entregues e pagos): <b>${done.length}</b> · ${money(done.reduce((a, o) => a + num(o.qty) * num(o.unitPrice), 0))}</span>
-              <i class="fa-solid fa-chevron-down text-slate-500"></i>
-            </summary>
-            <div class="p-2.5 pt-0 space-y-2">${done.map(orderRow).join('')}</div>
-          </details>` : '';
         return `
         <details class="bg-slate-900 rounded-xl border border-slate-700" ${openClients.has(c.id) ? 'open' : ''} ontoggle="toggleClientOpen('${esc(c.id)}', this.open)">
           <summary class="flex items-center gap-3 p-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
@@ -2698,18 +2720,31 @@
             <i class="fa-solid fa-chevron-down text-slate-500 text-xs"></i>
           </summary>
           <div class="px-4 pb-4 space-y-3">
-            <div class="flex justify-between items-start gap-2">
-              <div>${c.phone ? `<a href="${wa}" target="_blank" rel="noopener" class="text-xs text-emerald-400 hover:underline"><i class="fa-brands fa-whatsapp"></i> ${esc(c.phone)}</a>` : '<span class="text-xs text-slate-500">Sem telefone</span>'}</div>
-              <button onclick="deleteClient('${esc(c.id)}')" class="text-red-400 hover:text-red-300 text-xs"><i class="fa-solid fa-trash"></i> Excluir cliente</button>
-            </div>
+            <div>${c.phone ? `<a href="${wa}" target="_blank" rel="noopener" class="text-xs text-emerald-400 hover:underline"><i class="fa-brands fa-whatsapp"></i> ${esc(c.phone)}</a>` : '<span class="text-xs text-slate-500">Sem telefone</span>'}</div>
             <p class="text-xs text-slate-400">Total em pedidos: <b class="text-white">${money(sold + prod)}</b> · Já pagou: <b class="text-emerald-400">${money(sold)}</b> · Falta pagar: <b class="text-amber-400">${money(prod)}</b> · Falta entregar: <b class="text-blue-300">${os.filter(o => stOf(o) !== 'entregue').length}</b>${qs.length ? ` · Orçamentos pendentes: <b class="text-blue-300">${money(qs.reduce((a, o) => a + num(o.qty) * num(o.unitPrice), 0))}</b>` : ''}</p>
-            ${quotesHtml(qs)}
-            <div class="space-y-2">${active.map(orderRow).join('') || (done.length || qs.length ? '' : '<p class="text-xs text-slate-500">Nenhum pedido ainda.</p>')}</div>
-            ${doneHtml}
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openClientOrders('${esc(c.id)}')" class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-2 px-3 rounded-lg text-xs"><i class="fa-solid fa-clipboard-list"></i> Ver os pedidos deste cliente</button>
+              <button onclick="newOrderForClient('${esc(c.id)}')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 px-3 rounded-lg text-xs"><i class="fa-solid fa-plus"></i> Novo pedido</button>
+              <button onclick="deleteClient('${esc(c.id)}')" class="text-red-400 hover:text-red-300 text-xs ml-auto"><i class="fa-solid fa-trash"></i> Excluir cliente</button>
+            </div>
           </div>
         </details>`;
       }).join('');
       box.innerHTML = `<div class="flex gap-4 text-xs"><button onclick="toggleAllClients(true)" class="text-cyan-400 hover:text-cyan-300 font-bold">Abrir todos</button><button onclick="toggleAllClients(false)" class="text-slate-400 hover:text-slate-200 font-bold">Fechar todos</button></div>` + cards;
+    }
+
+    function renderClients() {
+      fillColorList();
+      const opts = allClients.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+      const fill = (id, first) => { const el = $(id), v = el.value; el.innerHTML = `<option value="">${first}</option>` + opts; el.value = v; };
+      fill('ord-client', 'Selecione o cliente');
+      fill('rep-client', 'Todos os clientes');
+      fill('ord-filter-client', 'Todos os clientes');
+      renderOrderPicker();
+      renderQueue();
+      renderWaiting();
+      renderOrdersLists();
+      renderClientCards();
     }
 
     let currentImage = '';
