@@ -1223,6 +1223,46 @@
 
     // ----- lista (carrinho) de produtos do cliente -----
     let orderCart = [];
+    let cartKit = '';
+
+    // Distribui o valor do kit entre os itens (o total fecha exatamente no valor do kit)
+    function applyKit(items, kit) {
+      const sum = items.reduce((a, it) => a + it.qty * it.unitPrice, 0);
+      if (!(kit > 0) || !(sum > 0) || Math.abs(kit - sum) < 0.005) return items;
+      let left = Math.round(kit * 100) / 100;
+      return items.map((it, i) => {
+        const line = i === items.length - 1 ? left : Math.round(it.qty * it.unitPrice * (kit / sum) * 100) / 100;
+        left = Math.round((left - line) * 100) / 100;
+        return { ...it, unitPrice: line / it.qty, kitPrice: kit, kitSum: sum };
+      });
+    }
+    function setCartKit(v) { cartKit = v; renderCartKitInfo(); }
+    function renderCartKitInfo() {
+      const el = $('cart-kit-info');
+      if (!el) return;
+      const sum = orderCart.reduce((a, it) => a + it.qty * it.unitPrice, 0);
+      const kit = parseFloat(cartKit) || 0;
+      const f = kit > 0 && sum > 0 ? kit / sum : 1;
+      let cost = 0, net = 0, minKit = 0;
+      orderCart.forEach(it => {
+        const pr = allProjects.find(x => x.id === it.projectId);
+        const rev = it.qty * it.unitPrice * f;
+        if (pr) { cost += it.qty * num(pr.totalCost); net += rev * (1 - num(pr.tax) / 100); minKit += it.qty * (num(pr.minDirect) || num(pr.totalCost)); }
+        else net += rev;
+      });
+      const lucro = net - cost;
+      $('cart-total').innerHTML = kit > 0 ? `Soma dos itens: ${money(sum)} · <span class="text-amber-300">Valor do kit: ${money(kit)}</span>` : `Total da lista: ${money(sum)}`;
+      let html = '';
+      if (kit > 0) {
+        const d = sum - kit;
+        html += d >= 0 ? `<p class="text-amber-300">Desconto dado ao cliente: <b>${money(d)}</b> (${(sum ? d / sum * 100 : 0).toFixed(1)}%)</p>` : `<p class="text-slate-300">O valor do kit é maior que a soma dos itens (acréscimo de ${money(-d)}).</p>`;
+      }
+      html += `<p class="text-slate-300">Custo para produzir os itens: <b class="text-white">${money(cost)}</b></p>`;
+      html += lucro < 0
+        ? `<p class="text-red-400 font-bold">⚠ PREJUÍZO de ${money(-lucro)} ${kit > 0 ? 'com esse valor de kit' : 'nesta lista'}. Preço mínimo sem prejuízo: ${money(minKit)}</p>`
+        : `<p class="text-emerald-400 font-bold">Você fica com lucro de ${money(lucro)}${kit > 0 ? ' com esse valor de kit' : ''} (mínimo sem prejuízo: ${money(minKit)})</p>`;
+      el.innerHTML = html;
+    }
 
     function currentOrderItem() {
       const pr = allProjects.find(x => x.id === $('ord-project').value);
@@ -1253,8 +1293,14 @@
           const th = (pr && (pr.image || '').startsWith('data:image/')) ? `<img src="${pr.image}" alt="" class="w-10 h-10 object-cover rounded-lg border border-slate-700 shrink-0">` : '';
           return `<div class="flex items-center gap-2 text-xs">${th}<div class="flex-1 min-w-0"><b class="text-cyan-400">${esc(it.projectName)}</b> · ${it.qty} un. x ${money(it.unitPrice)} = <b>${money(it.qty * it.unitPrice)}</b>${it.color ? `<br><span class="text-violet-300">Cor: ${esc(it.color)}</span>` : ''}${it.notes ? `<br><span class="text-amber-300 whitespace-pre-line">${esc(it.notes)}</span>` : ''}</div><button type="button" onclick="removeCartItem(${i})" class="text-red-400 hover:text-red-300 p-1"><i class="fa-solid fa-xmark"></i></button></div>`;
         }).join('')}
-        <p class="text-sm font-bold text-emerald-400 text-right">Total da lista: ${money(total)}</p>
+        <p id="cart-total" class="text-sm font-bold text-emerald-400 text-right">Total da lista: ${money(total)}</p>
+        <div class="border-t border-slate-700 pt-3 space-y-2">
+          <label class="block text-xs font-bold text-slate-300">Valor do kit (opcional): preço fechado para o conjunto, com desconto</label>
+          <input type="number" id="cart-kit" step="0.01" min="0" value="${cartKit}" placeholder="Ex: 84.99" oninput="setCartKit(this.value)" class="w-full md:w-48 bg-slate-800 border border-slate-600 rounded-lg p-2 text-sm text-white">
+          <div id="cart-kit-info" class="text-xs space-y-1"></div>
+        </div>
       </div>`;
+      renderCartKitInfo();
     }
     function removeCartItem(i) { orderCart.splice(i, 1); renderCart(); }
 
@@ -1295,9 +1341,10 @@
           const col = userRef().collection('orders');
           const qid = col.doc().id, now = Date.now(), date = new Date().toLocaleDateString('pt-BR');
           const batch = db.batch();
-          items.forEach((it, i) => batch.set(col.doc(), { ...it, clientId: cl.id, clientName: cl.name, status, paid, quoteId: qid, date, timestamp: now + i, ...(paid ? { paidAt: now } : {}) }));
+          applyKit(items, parseFloat(cartKit) || 0).forEach((it, i) => batch.set(col.doc(), { ...it, clientId: cl.id, clientName: cl.name, status, paid, quoteId: qid, date, timestamp: now + i, ...(paid ? { paidAt: now } : {}) }));
           await batch.commit();
           orderCart = [];
+          cartKit = '';
           renderCart();
           clearItemFields();
           $('ord-paid').checked = false;
@@ -1440,6 +1487,7 @@
               ? { 0: { cellWidth: 11, fontStyle: 'bold' }, 1: { cellWidth: 17 }, 2: { cellWidth: 26 }, 4: { cellWidth: 20 }, 5: { cellWidth: 9 }, 6: { cellWidth: 19 }, 7: { cellWidth: 20 }, 8: { cellWidth: 20 }, 9: { cellWidth: 20 }, 10: { cellWidth: 48 }, 11: { cellWidth: 13 } }
               : { 0: { cellWidth: 17 }, 1: { cellWidth: 26 }, 3: { cellWidth: 20 }, 4: { cellWidth: 9 }, 5: { cellWidth: 19 }, 6: { cellWidth: 20 }, 7: { cellWidth: 19 }, 8: { cellWidth: 19 }, 9: { cellWidth: 18 }, 10: { cellWidth: 18 }, 11: { cellWidth: 40 } },
             didParseCell: (d) => {
+              if (d.section === 'body' && d.column.index === (isProd ? 9 : 8) && String(d.cell.raw).startsWith('R$ -')) { d.cell.styles.textColor = [185, 28, 28]; d.cell.styles.fontStyle = 'bold'; }
               if (!isProd && d.section === 'body' && (d.column.index === 9 || d.column.index === 10) && d.cell.raw === 'Pendente') {
                 d.cell.styles.textColor = [185, 28, 28]; d.cell.styles.fontStyle = 'bold';
               }
@@ -1461,11 +1509,11 @@
         if (type === 'all' || type === 'espera') ordersTable('Impressos: aguardando entrega e/ou pagamento', wait, false, [37, 99, 235]);
         if (type === 'all' || type === 'vendido') ordersTable('Concluídos: entregues e pagos', sold, false, [5, 150, 105]);
 
-        const small = (title, head, body) => {
+        const small = (title, head, body, hook) => {
           if (!body.length) return;
           if (y > H - 45) { doc.addPage(); y = 18; }
           doc.setFontSize(12); doc.setTextColor(30); doc.text(title, 15, y);
-          doc.autoTable({ ...common, startY: y + 3, head: [head], body, headStyles: { fillColor: [71, 85, 105] }, alternateRowStyles: { fillColor: [245, 247, 250] } });
+          doc.autoTable({ ...common, startY: y + 3, head: [head], body, headStyles: { fillColor: [71, 85, 105] }, alternateRowStyles: { fillColor: [245, 247, 250] }, didParseCell: hook });
           y = doc.lastAutoTable.finalY + 10;
         };
 
@@ -1479,9 +1527,13 @@
         }
 
         if (quotes.length) {
+          const infoQ = quotes.map(o => ({ o, i: info(o) }));
           const qtot = quotes.reduce((a, o) => a + num(o.qty) * num(o.unitPrice), 0);
-          small('Orçamentos pendentes (aguardando resposta do cliente)', ['Cliente', 'Projeto', 'Cor', 'Qtd', 'Valor un.', 'Total'],
-            quotes.map(o => [o.clientName || '', o.projectName || '', o.color || '-', String(num(o.qty)), R(o.unitPrice), R(num(o.qty) * num(o.unitPrice))]).concat([['TOTAL DOS ORÇAMENTOS', '', '', '', '', R(qtot)]]));
+          const qlucro = infoQ.reduce((a, x) => a + (x.i.pr ? x.i.livre : 0), 0);
+          small('Orçamentos pendentes (aguardando resposta do cliente)', ['Cliente', 'Projeto', 'Cor', 'Qtd', 'Valor un.', 'Total', 'Lucro'],
+            infoQ.map(({ o, i }) => [o.clientName || '', `${o.projectName || ''}${num(o.kitPrice) > 0 ? ' [kit]' : ''}`, o.color || '-', String(num(o.qty)), R(o.unitPrice), R(num(o.qty) * num(o.unitPrice)), i.pr ? R(i.livre) : '-'])
+              .concat([['TOTAL DOS ORÇAMENTOS', '', '', '', '', R(qtot), R(qlucro)]]),
+            (d) => { if (d.section === 'body' && d.column.index === 6 && String(d.cell.raw).startsWith('R$ -')) { d.cell.styles.textColor = [185, 28, 28]; d.cell.styles.fontStyle = 'bold'; } });
         }
 
         const projIds = [...new Set(orders.map(o => o.projectId))];
@@ -2617,6 +2669,29 @@
     function openClientOrders(id) { $('ord-filter-client').value = id; switchTab('orders'); renderClients(); }
     function newOrderForClient(id) { switchTab('orders'); $('ord-client').value = id; $('form-add-order').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
 
+let editingClientId = null;
+    function editClient(id) { editingClientId = id; openClients.add(id); renderClientCards(); }
+    function cancelClientEdit() { editingClientId = null; renderClientCards(); }
+    async function saveClient(id) {
+      const name = $('ce-name').value.trim(), phone = $('ce-phone').value.trim();
+      if (!name) { alert('O cliente precisa de um nome.'); return; }
+      try {
+        const col = userRef().collection('orders');
+        const batch = db.batch();
+        batch.update(userRef().collection('clients').doc(id), { name, phone });
+        const mine = allOrders.filter(o => o.clientId === id && o.clientName !== name);
+        mine.slice(0, 400).forEach(o => batch.update(col.doc(o.id), { clientName: name })); // o nome também aparece nos pedidos
+        await batch.commit();
+        for (let i = 400; i < mine.length; i += 400) {
+          const b2 = db.batch();
+          mine.slice(i, i + 400).forEach(o => b2.update(col.doc(o.id), { clientName: name }));
+          await b2.commit();
+        }
+        editingClientId = null;
+        clearError();
+      } catch (e) { showError(e, 'Erro ao salvar o cliente'); }
+    }
+
     function orderRow(o, qp) {
       const pr = allProjects.find(x => x.id === o.projectId);
       const lucro = pr ? num(o.qty) * (num(o.unitPrice) * (1 - num(pr.tax) / 100) - num(pr.totalCost)) : null;
@@ -2629,7 +2704,7 @@
             <b class="text-white">${esc(o.clientName)}</b> · <span class="font-bold text-cyan-400">${esc(o.projectName)}</span><br>
             <span class="text-slate-300">${num(o.qty)} un. × ${money(o.unitPrice)} = <b>${money(num(o.qty) * num(o.unitPrice))}</b></span>
             ${lucro === null ? '' : ` · <span class="${lucro < 0 ? 'text-red-400' : 'text-emerald-400'}">lucro ${money(lucro)}</span>`}
-            <span class="text-slate-500">· ${esc(o.date)}</span>${qp && qp[o.id] ? ` <span class="text-cyan-300 font-bold">· fila nº ${qp[o.id]}</span>` : ''}
+            <span class="text-slate-500">· ${esc(o.date)}</span>${num(o.kitPrice) > 0 ? ' <span class="text-amber-300">· item de kit</span>' : ''}${qp && qp[o.id] ? ` <span class="text-cyan-300 font-bold">· fila nº ${qp[o.id]}</span>` : ''}
             ${o.color ? `<div class="text-violet-300 mt-1"><i class="fa-solid fa-palette"></i> Cor: ${esc(o.color)}</div>` : ''}
             ${o.notes ? `<div class="text-amber-300 whitespace-pre-line mt-1"><i class="fa-solid fa-note-sticky"></i> ${esc(o.notes)}</div>` : ''}
           </div>
@@ -2648,8 +2723,14 @@
       return Object.keys(groups).map(k => {
         const items = groups[k].sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
         const tot = items.reduce((a, o) => a + num(o.qty) * num(o.unitPrice), 0);
+        let kcost = 0, knet = 0;
+        items.forEach(o => { const pr = allProjects.find(x => x.id === o.projectId); const rev = num(o.qty) * num(o.unitPrice); if (pr) { kcost += num(o.qty) * num(pr.totalCost); knet += rev * (1 - num(pr.tax) / 100); } else knet += rev; });
+        const klucro = knet - kcost, kitP = num(items[0].kitPrice), kitS = num(items[0].kitSum);
+        const kitLine = (kitP > 0 ? `<p class="text-[11px] text-amber-300">Kit com desconto: de ${money(kitS)} por ${money(kitP)} (desconto de ${money(kitS - kitP)})</p>` : '')
+          + `<p class="text-[11px] ${klucro < 0 ? 'text-red-400 font-bold' : 'text-emerald-400'}">Custo ${money(kcost)} · ${klucro < 0 ? '⚠ PREJUÍZO de ' : 'Lucro de '}${money(Math.abs(klucro))}</p>`;
         return `<div class="border border-blue-500/40 bg-blue-500/5 rounded-xl p-3 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2"><p class="text-xs font-bold text-blue-300"><i class="fa-solid fa-file-invoice-dollar"></i> Orçamento de <span class="text-white">${esc(items[0].clientName)}</span> · ${esc(items[0].date)}</p><p class="text-sm font-bold text-emerald-400">Total: ${money(tot)}</p></div>
+          ${kitLine}
           ${items.map(o => {
             const pr = allProjects.find(x => x.id === o.projectId);
             const th = (pr && (pr.image || '').startsWith('data:image/')) ? `<img src="${pr.image}" alt="" class="w-10 h-10 object-cover rounded-lg border border-slate-700 shrink-0">` : '';
@@ -2720,11 +2801,20 @@
             <i class="fa-solid fa-chevron-down text-slate-500 text-xs"></i>
           </summary>
           <div class="px-4 pb-4 space-y-3">
-            <div>${c.phone ? `<a href="${wa}" target="_blank" rel="noopener" class="text-xs text-emerald-400 hover:underline"><i class="fa-brands fa-whatsapp"></i> ${esc(c.phone)}</a>` : '<span class="text-xs text-slate-500">Sem telefone</span>'}</div>
+            ${editingClientId === c.id ? `
+            <div class="space-y-2 bg-slate-800/60 border border-amber-500/40 rounded-xl p-3">
+              <p class="text-xs font-bold text-amber-300">Editando o cliente</p>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                <input type="text" id="ce-name" value="${esc(c.name)}" placeholder="Nome do cliente" class="w-full bg-slate-900 border border-slate-600 rounded-lg p-2 text-sm text-white">
+                <input type="text" id="ce-phone" value="${esc(c.phone || '')}" placeholder="WhatsApp / telefone" class="w-full bg-slate-900 border border-slate-600 rounded-lg p-2 text-sm text-white">
+              </div>
+              <div class="flex gap-2"><button onclick="saveClient('${esc(c.id)}')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 px-3 rounded-lg text-xs">Salvar alterações</button><button onclick="cancelClientEdit()" class="text-slate-400 hover:text-slate-200 text-xs underline">Cancelar</button></div>
+            </div>` : `<div>${c.phone ? `<a href="${wa}" target="_blank" rel="noopener" class="text-xs text-emerald-400 hover:underline"><i class="fa-brands fa-whatsapp"></i> ${esc(c.phone)}</a>` : '<span class="text-xs text-slate-500">Sem telefone</span>'}</div>`}
             <p class="text-xs text-slate-400">Total em pedidos: <b class="text-white">${money(sold + prod)}</b> · Já pagou: <b class="text-emerald-400">${money(sold)}</b> · Falta pagar: <b class="text-amber-400">${money(prod)}</b> · Falta entregar: <b class="text-blue-300">${os.filter(o => stOf(o) !== 'entregue').length}</b>${qs.length ? ` · Orçamentos pendentes: <b class="text-blue-300">${money(qs.reduce((a, o) => a + num(o.qty) * num(o.unitPrice), 0))}</b>` : ''}</p>
             <div class="flex flex-wrap items-center gap-2">
               <button onclick="openClientOrders('${esc(c.id)}')" class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-2 px-3 rounded-lg text-xs"><i class="fa-solid fa-clipboard-list"></i> Ver os pedidos deste cliente</button>
               <button onclick="newOrderForClient('${esc(c.id)}')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 px-3 rounded-lg text-xs"><i class="fa-solid fa-plus"></i> Novo pedido</button>
+              <button onclick="editClient('${esc(c.id)}')" class="bg-amber-600 hover:bg-amber-500 text-white font-bold py-2 px-3 rounded-lg text-xs"><i class="fa-solid fa-pen"></i> Editar cliente</button>
               <button onclick="deleteClient('${esc(c.id)}')" class="text-red-400 hover:text-red-300 text-xs ml-auto"><i class="fa-solid fa-trash"></i> Excluir cliente</button>
             </div>
           </div>
